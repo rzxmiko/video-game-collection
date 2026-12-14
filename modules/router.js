@@ -7,7 +7,7 @@ const publicPath = path.join(process.cwd(), 'public');
 // Send JSON response
 function sendJSON(res, status, data) {
     res.writeHead(status, {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json; charset=utf-8'
     });
 
     res.end(JSON.stringify(data));
@@ -45,9 +45,9 @@ async function serveStatic(res, fileName, contentType) {
 
 // Main router
 export async function handleRequest(req, res, handlePost) {
-    const url = new URL(req.url, 'http://localhost');
+    const url = new URL(req.url || '/', 'http://localhost');
     const pathname = url.pathname;
-    const method = req.method;
+    const method = req.method || 'GET';
 
     // GET /
     if (pathname === '/') {
@@ -61,7 +61,6 @@ export async function handleRequest(req, res, handlePost) {
             'index.html',
             'text/html; charset=utf-8'
         );
-
         return;
     }
 
@@ -77,7 +76,6 @@ export async function handleRequest(req, res, handlePost) {
             'style.css',
             'text/css; charset=utf-8'
         );
-
         return;
     }
 
@@ -93,13 +91,11 @@ export async function handleRequest(req, res, handlePost) {
             'app.js',
             'text/javascript; charset=utf-8'
         );
-
         return;
     }
 
     // API: /api/games
     if (pathname === '/api/games') {
-
         // POST /api/games
         if (method === 'POST') {
             await handlePost(req, res);
@@ -108,7 +104,7 @@ export async function handleRequest(req, res, handlePost) {
 
         if (method !== 'GET') {
             res.writeHead(405, {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/json; charset=utf-8',
                 'Allow': 'GET, POST'
             });
 
@@ -120,19 +116,25 @@ export async function handleRequest(req, res, handlePost) {
         // Get all games
         let games = await getAll();
 
-        // Filter games by platform
+        // Filters: ?platform=... (required) and ?genre=... (extra)
         const platform = url.searchParams.get('platform');
+        const genre = url.searchParams.get('genre');
 
         if (platform && platform.trim() !== '') {
-            const targetPlatform = platform.trim().toLowerCase();
+            const target = platform.trim().toLowerCase();
             games = games.filter(game => {
                 if (Array.isArray(game.platform)) {
-                    return game.platform.some(
-                        p => String(p).toLowerCase() === targetPlatform
-                    );
+                    return game.platform.some(p => String(p).toLowerCase() === target);
                 }
-                return String(game.platform).toLowerCase() === targetPlatform;
+                return String(game.platform).toLowerCase() === target;
             });
+        }
+
+        if (genre && genre.trim() !== '') {
+            const target = genre.trim().toLowerCase();
+            games = games.filter(game =>
+                String(game.genre).toLowerCase() === target
+            );
         }
 
         sendJSON(res, 200, games);
@@ -141,10 +143,9 @@ export async function handleRequest(req, res, handlePost) {
 
     // GET /api/games/:id
     if (pathname.startsWith('/api/games/')) {
-
         if (method !== 'GET') {
             res.writeHead(405, {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/json; charset=utf-8',
                 'Allow': 'GET'
             });
 
@@ -162,7 +163,6 @@ export async function handleRequest(req, res, handlePost) {
             sendJSON(res, 404, {
                 error: 'Game not found'
             });
-
             return;
         }
 
@@ -172,7 +172,6 @@ export async function handleRequest(req, res, handlePost) {
             sendJSON(res, 404, {
                 error: `Game with id ${id} not found`
             });
-
             return;
         }
 
@@ -185,7 +184,6 @@ export async function handleRequest(req, res, handlePost) {
         sendJSON(res, 404, {
             error: 'API route not found'
         });
-
         return;
     }
 
