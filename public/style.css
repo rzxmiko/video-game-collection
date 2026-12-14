@@ -107,7 +107,7 @@ button:hover {
     color: #18794e;
 }
 
-/* Список */
+/* Game list */
 .list-header {
     display: flex;
     justify-content: space-between;
@@ -119,6 +119,12 @@ button:hover {
 
 .list-header h2 {
     margin: 0;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 #count {

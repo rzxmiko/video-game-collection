@@ -1,11 +1,9 @@
-
 import { getAll, getById } from './storage.js';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const publicPath = path.join(process.cwd(), 'public');
 
-// Send JSON response
 function sendJSON(res, status, data) {
     res.writeHead(status, {
         'Content-Type': 'application/json'
@@ -14,7 +12,6 @@ function sendJSON(res, status, data) {
     res.end(JSON.stringify(data));
 }
 
-// Send HTML response
 function sendHTML(res, status, html) {
     res.writeHead(status, {
         'Content-Type': 'text/html; charset=utf-8'
@@ -23,26 +20,31 @@ function sendHTML(res, status, html) {
     res.end(html);
 }
 
-// Serve static files
 async function serveStatic(res, fileName, contentType) {
     const filePath = path.join(publicPath, fileName);
 
-    const content = await readFile(filePath);
+    try {
+        const content = await readFile(filePath);
 
-    res.writeHead(200, {
-        'Content-Type': contentType
-    });
+        res.writeHead(200, {
+            'Content-Type': contentType
+        });
 
-    res.end(content);
+        res.end(content);
+    } catch (error) {
+        if (error.code === 'ENOENT') {
+            sendHTML(res, 404, '<h1>404 - Page Not Found</h1>');
+            return;
+        }
+        throw error;
+    }
 }
 
-// Main router
 export async function handleRequest(req, res, handlePost) {
     const url = new URL(req.url, 'http://localhost');
     const pathname = url.pathname;
     const method = req.method;
 
-    // GET /
     if (pathname === '/') {
         if (method !== 'GET') {
             res.writeHead(405, { 'Allow': 'GET' });
@@ -58,7 +60,6 @@ export async function handleRequest(req, res, handlePost) {
         return;
     }
 
-    // GET /style.css
     if (pathname === '/style.css') {
         if (method !== 'GET') {
             res.writeHead(405, { 'Allow': 'GET' });
@@ -74,7 +75,6 @@ export async function handleRequest(req, res, handlePost) {
         return;
     }
 
-    // GET /app.js
     if (pathname === '/app.js') {
         if (method !== 'GET') {
             res.writeHead(405, { 'Allow': 'GET' });
@@ -90,10 +90,8 @@ export async function handleRequest(req, res, handlePost) {
         return;
     }
 
-    // API: /api/games
     if (pathname === '/api/games') {
 
-        // POST /api/games
         if (method === 'POST') {
             await handlePost(req, res);
             return;
@@ -110,15 +108,22 @@ export async function handleRequest(req, res, handlePost) {
             }));
         }
 
-        // Get all games
         let games = await getAll();
 
-        // Filter games by genre
+        const platform = url.searchParams.get('platform');
         const genre = url.searchParams.get('genre');
 
-        if (genre) {
+        if (platform && platform.trim() !== '') {
+            const target = platform.trim().toLowerCase();
             games = games.filter(game =>
-                String(game.genre).toLowerCase() === genre.toLowerCase()
+                String(game.platform).toLowerCase() === target
+            );
+        }
+
+        if (genre && genre.trim() !== '') {
+            const target = genre.trim().toLowerCase();
+            games = games.filter(game =>
+                String(game.genre).toLowerCase() === target
             );
         }
 
@@ -126,7 +131,6 @@ export async function handleRequest(req, res, handlePost) {
         return;
     }
 
-    // GET /api/games/:id
     if (pathname.startsWith('/api/games/')) {
 
         if (method !== 'GET') {
@@ -144,7 +148,6 @@ export async function handleRequest(req, res, handlePost) {
             pathname.slice('/api/games/'.length)
         );
 
-        // Only one ID is allowed
         if (!id || id.includes('/')) {
             sendJSON(res, 404, {
                 error: 'Game not found'
@@ -167,7 +170,6 @@ export async function handleRequest(req, res, handlePost) {
         return;
     }
 
-    // Unknown API route
     if (pathname.startsWith('/api/')) {
         sendJSON(res, 404, {
             error: 'API route not found'
@@ -176,6 +178,5 @@ export async function handleRequest(req, res, handlePost) {
         return;
     }
 
-    // Unknown page
     sendHTML(res, 404, '<h1>404 - Page Not Found</h1>');
 }

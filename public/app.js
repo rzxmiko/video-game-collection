@@ -11,6 +11,7 @@ const formMessage = document.getElementById('form-message');
 const list = document.getElementById('game-list');
 const listMessage = document.getElementById('list-message');
 const genreFilter = document.getElementById('genre-filter');
+const platformFilter = document.getElementById('platform-filter');
 const count = document.getElementById('count');
 
 document.querySelectorAll('.genre-select').forEach(select => {
@@ -61,7 +62,7 @@ function renderGame(game) {
 
     const status = document.createElement('div');
     status.className = game.completed ? 'status done' : 'status';
-    status.textContent = game.completed ? 'Пройдена' : 'Не пройдена';
+    status.textContent = game.completed ? 'Completed' : 'Not completed';
 
     side.append(rating, status);
     li.append(info, side);
@@ -69,10 +70,13 @@ function renderGame(game) {
 }
 
 async function loadGames() {
-    const genre = genreFilter.value;
-    const url = genre
-        ? `/api/games?genre=${encodeURIComponent(genre)}`
-        : '/api/games';
+    // Build query parameters: ?platform=PC&genre=RPG
+    const params = new URLSearchParams();
+    if (platformFilter.value) params.set('platform', platformFilter.value);
+    if (genreFilter.value) params.set('genre', genreFilter.value);
+
+    const query = params.toString();
+    const url = query ? `/api/games?${query}` : '/api/games';
 
     listMessage.hidden = true;
 
@@ -81,7 +85,7 @@ async function loadGames() {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || `Ошибка ${response.status}`);
+            throw new Error(data.error || `Error ${response.status}`);
         }
 
         list.replaceChildren();
@@ -90,7 +94,7 @@ async function loadGames() {
         if (data.length === 0) {
             const empty = document.createElement('li');
             empty.className = 'empty';
-            empty.textContent = 'Игр не найдено';
+            empty.textContent = 'No games found';
             list.append(empty);
             return;
         }
@@ -99,7 +103,7 @@ async function loadGames() {
             list.append(renderGame(game));
         }
     } catch (error) {
-        showMessage(listMessage, `Не удалось загрузить игры: ${error.message}`, 'error');
+        showMessage(listMessage, `Could not load games: ${error.message}`, 'error');
     }
 }
 
@@ -136,17 +140,18 @@ form.addEventListener('submit', async event => {
         const data = await response.json();
 
         if (response.status === 201) {
-            showMessage(formMessage, `Игра «${data.title}» добавлена!`, 'success');
+            showMessage(formMessage, `Game "${data.title}" added!`, 'success');
             form.reset();
             loadGames();
         } else {
-            showMessage(formMessage, `Ошибка ${response.status}: ${data.error}`, 'error');
+            showMessage(formMessage, `Error ${response.status}: ${data.error}`, 'error');
         }
     } catch (error) {
-        showMessage(formMessage, `Сервер недоступен: ${error.message}`, 'error');
+        showMessage(formMessage, `Server is not available: ${error.message}`, 'error');
     }
 });
 
+platformFilter.addEventListener('change', loadGames);
 genreFilter.addEventListener('change', loadGames);
 
 loadGames();
