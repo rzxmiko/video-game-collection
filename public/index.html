@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Game Collection</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <h1>Video Game Collection</h1>
+    </header>
+
+    <main> 
+        <section class="card">
+            <h2>Добавить игру</h2>
+
+            <form id="game-form" novalidate>
+                <label>
+                    Название
+                    <input type="text" name="title" placeholder="Hollow Knight">
+                </label>
+
+                <label>
+                    Платформа
+                    <select name="platform">
+                        <option>PC</option>
+                        <option>macOS</option>
+                        <option>Linux</option>
+                        <option>PlayStation 4</option>
+                        <option>PlayStation 5</option>
+                        <option>Xbox One</option>
+                        <option>Xbox Series X/S</option>
+                        <option>Nintendo Switch</option>
+                        <option>Android</option>
+                        <option>iOS</option>
+                        <option>Other</option>
+                    </select>
+                </label>
+
+                <label>
+                    Жанр
+                    <select name="genre" class="genre-select"></select>
+                </label>
+
+                <label>
+                    Год выхода
+                    <input type="number" name="releaseYear" placeholder="2017">
+                </label>
+
+                <label>
+                    Рейтинг (0–10)
+                    <input type="number" name="rating" step="0.1" placeholder="9.0">
+                </label>
+
+                <label>
+                    Теги (через запятую)
+                    <input type="text" name="tags" placeholder="metroidvania, indie">
+                </label>
+
+                <label class="checkbox">
+                    <input type="checkbox" name="completed">
+                    Пройдена
+                </label>
+
+                <button type="submit">Добавить</button>
+            </form>
+
+           <p id="form-message" class="message" hidden></p>
+        </section>
+
+        <section class="card">
+            <div class="list-header">
+                <h2>Мои игры <span id="count"></span></h2>
+
+                <label>
+                    Фильтр по жанру
+                    <select id="genre-filter" class="genre-select">
+                        <option value="">Все жанры</option>
+                    </select>
+                </label>
+            </div>
+
+            <p id="list-message" class="message error" hidden></p>
+            <ul id="game-list" class="game-list"></ul>
+        </section>
+    </main>
+
+    <script src="/app.js"></script>
+</body>
+</html>
