@@ -17,12 +17,17 @@ export async function handlePost(req, res) {
         return sendError(res, 400, error);
     }
 
-    data.title = data.title.trim();
-    data.platform = normalizeChoice(data.platform, platforms);
-    data.genre = normalizeChoice(data.genre, genres);
-    data.tags = data.tags.map(tag => tag.trim());
+    const payload = {
+        title: data.title.trim(),
+        platform: normalizeChoice(data.platform, platforms),
+        genre: normalizeChoice(data.genre, genres),
+        releaseYear: data.releaseYear,
+        rating: data.rating,
+        completed: data.completed,
+        tags: data.tags.map(tag => tag.trim())
+    };
 
-    const game = await create(data);
+    const game = await create(payload);
 
     sendJson(res, 201, game);
 }

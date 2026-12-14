@@ -4,14 +4,16 @@ import path from 'node:path';
 
 const publicPath = path.join(process.cwd(), 'public');
 
+// Send JSON response
 function sendJSON(res, status, data) {
     res.writeHead(status, {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json; charset=utf-8'
     });
 
     res.end(JSON.stringify(data));
 }
 
+// Send HTML response
 function sendHTML(res, status, html) {
     res.writeHead(status, {
         'Content-Type': 'text/html; charset=utf-8'
@@ -20,6 +22,7 @@ function sendHTML(res, status, html) {
     res.end(html);
 }
 
+// Serve static files
 async function serveStatic(res, fileName, contentType) {
     const filePath = path.join(publicPath, fileName);
 
@@ -40,11 +43,13 @@ async function serveStatic(res, fileName, contentType) {
     }
 }
 
+// Main router
 export async function handleRequest(req, res, handlePost) {
-    const url = new URL(req.url, 'http://localhost');
+    const url = new URL(req.url || '/', 'http://localhost');
     const pathname = url.pathname;
-    const method = req.method;
+    const method = req.method || 'GET';
 
+    // GET /
     if (pathname === '/') {
         if (method !== 'GET') {
             res.writeHead(405, { 'Allow': 'GET' });
@@ -56,10 +61,10 @@ export async function handleRequest(req, res, handlePost) {
             'index.html',
             'text/html; charset=utf-8'
         );
-
         return;
     }
 
+    // GET /style.css
     if (pathname === '/style.css') {
         if (method !== 'GET') {
             res.writeHead(405, { 'Allow': 'GET' });
@@ -71,10 +76,10 @@ export async function handleRequest(req, res, handlePost) {
             'style.css',
             'text/css; charset=utf-8'
         );
-
         return;
     }
 
+    // GET /app.js
     if (pathname === '/app.js') {
         if (method !== 'GET') {
             res.writeHead(405, { 'Allow': 'GET' });
@@ -86,12 +91,12 @@ export async function handleRequest(req, res, handlePost) {
             'app.js',
             'text/javascript; charset=utf-8'
         );
-
         return;
     }
 
+    // API: /api/games
     if (pathname === '/api/games') {
-
+        // POST /api/games
         if (method === 'POST') {
             await handlePost(req, res);
             return;
@@ -99,7 +104,7 @@ export async function handleRequest(req, res, handlePost) {
 
         if (method !== 'GET') {
             res.writeHead(405, {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/json; charset=utf-8',
                 'Allow': 'GET, POST'
             });
 
@@ -108,16 +113,21 @@ export async function handleRequest(req, res, handlePost) {
             }));
         }
 
+        // Get all games
         let games = await getAll();
 
+        // Filters: ?platform=... (required) and ?genre=... (extra)
         const platform = url.searchParams.get('platform');
         const genre = url.searchParams.get('genre');
 
         if (platform && platform.trim() !== '') {
             const target = platform.trim().toLowerCase();
-            games = games.filter(game =>
-                String(game.platform).toLowerCase() === target
-            );
+            games = games.filter(game => {
+                if (Array.isArray(game.platform)) {
+                    return game.platform.some(p => String(p).toLowerCase() === target);
+                }
+                return String(game.platform).toLowerCase() === target;
+            });
         }
 
         if (genre && genre.trim() !== '') {
@@ -131,11 +141,11 @@ export async function handleRequest(req, res, handlePost) {
         return;
     }
 
+    // GET /api/games/:id
     if (pathname.startsWith('/api/games/')) {
-
         if (method !== 'GET') {
             res.writeHead(405, {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/json; charset=utf-8',
                 'Allow': 'GET'
             });
 
@@ -148,11 +158,11 @@ export async function handleRequest(req, res, handlePost) {
             pathname.slice('/api/games/'.length)
         );
 
+        // Only one ID is allowed
         if (!id || id.includes('/')) {
             sendJSON(res, 404, {
                 error: 'Game not found'
             });
-
             return;
         }
 
@@ -162,7 +172,6 @@ export async function handleRequest(req, res, handlePost) {
             sendJSON(res, 404, {
                 error: `Game with id ${id} not found`
             });
-
             return;
         }
 
@@ -170,13 +179,14 @@ export async function handleRequest(req, res, handlePost) {
         return;
     }
 
+    // Unknown API route
     if (pathname.startsWith('/api/')) {
         sendJSON(res, 404, {
             error: 'API route not found'
         });
-
         return;
     }
 
+    // Unknown page
     sendHTML(res, 404, '<h1>404 - Page Not Found</h1>');
 }
