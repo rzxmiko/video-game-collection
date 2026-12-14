@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,16 +13,16 @@
 
     <main> 
         <section class="card">
-            <h2>Добавить игру</h2>
+            <h2>Add a game</h2>
 
             <form id="game-form" novalidate>
                 <label>
-                    Название
+                    Title
                     <input type="text" name="title" placeholder="Hollow Knight">
                 </label>
 
                 <label>
-                    Платформа
+                    Platform
                     <select name="platform">
                         <option>PC</option>
                         <option>macOS</option>
@@ -39,31 +39,31 @@
                 </label>
 
                 <label>
-                    Жанр
+                    Genre
                     <select name="genre" class="genre-select"></select>
                 </label>
 
                 <label>
-                    Год выхода
+                    Release year
                     <input type="number" name="releaseYear" placeholder="2017">
                 </label>
 
                 <label>
-                    Рейтинг (0–10)
+                    Rating (0–10)
                     <input type="number" name="rating" step="0.1" placeholder="9.0">
                 </label>
 
                 <label>
-                    Теги (через запятую)
+                    Tags (comma-separated)
                     <input type="text" name="tags" placeholder="metroidvania, indie">
                 </label>
 
                 <label class="checkbox">
                     <input type="checkbox" name="completed">
-                    Пройдена
+                    Completed
                 </label>
 
-                <button type="submit">Добавить</button>
+                <button type="submit">Add</button>
             </form>
 
            <p id="form-message" class="message" hidden></p>
@@ -71,14 +71,34 @@
 
         <section class="card">
             <div class="list-header">
-                <h2>Мои игры <span id="count"></span></h2>
+                <h2>My games <span id="count"></span></h2>
 
-                <label>
-                    Фильтр по жанру
-                    <select id="genre-filter" class="genre-select">
-                        <option value="">Все жанры</option>
-                    </select>
-                </label>
+                <div class="filters">
+                    <label>
+                        Platform
+                        <select id="platform-filter">
+                            <option value="">All platforms</option>
+                            <option>PC</option>
+                            <option>macOS</option>
+                            <option>Linux</option>
+                            <option>PlayStation 4</option>
+                            <option>PlayStation 5</option>
+                            <option>Xbox One</option>
+                            <option>Xbox Series X/S</option>
+                            <option>Nintendo Switch</option>
+                            <option>Android</option>
+                            <option>iOS</option>
+                            <option>Other</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Genre
+                        <select id="genre-filter" class="genre-select">
+                            <option value="">All genres</option>
+                        </select>
+                    </label>
+                </div>
             </div>
 
             <p id="list-message" class="message error" hidden></p>
