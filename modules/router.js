@@ -1,4 +1,3 @@
-
 import { getAll, getById } from './storage.js';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -27,13 +26,21 @@ function sendHTML(res, status, html) {
 async function serveStatic(res, fileName, contentType) {
     const filePath = path.join(publicPath, fileName);
 
-    const content = await readFile(filePath);
+    try {
+        const content = await readFile(filePath);
 
-    res.writeHead(200, {
-        'Content-Type': contentType
-    });
+        res.writeHead(200, {
+            'Content-Type': contentType
+        });
 
-    res.end(content);
+        res.end(content);
+    } catch (error) {
+        if (error.code === 'ENOENT') {
+            sendHTML(res, 404, '<h1>404 - Page Not Found</h1>');
+            return;
+        }
+        throw error;
+    }
 }
 
 // Main router
@@ -113,13 +120,19 @@ export async function handleRequest(req, res, handlePost) {
         // Get all games
         let games = await getAll();
 
-        // Filter games by genre
-        const genre = url.searchParams.get('genre');
+        // Filter games by platform
+        const platform = url.searchParams.get('platform');
 
-        if (genre) {
-            games = games.filter(game =>
-                String(game.genre).toLowerCase() === genre.toLowerCase()
-            );
+        if (platform && platform.trim() !== '') {
+            const targetPlatform = platform.trim().toLowerCase();
+            games = games.filter(game => {
+                if (Array.isArray(game.platform)) {
+                    return game.platform.some(
+                        p => String(p).toLowerCase() === targetPlatform
+                    );
+                }
+                return String(game.platform).toLowerCase() === targetPlatform;
+            });
         }
 
         sendJSON(res, 200, games);
