@@ -1,10 +1,134 @@
 [
-  { "id": "1a2b3c4d-0001-4000-8000-000000000001", "title": "The Witcher 3: Wild Hunt", "genre": "RPG", "platform": "PC", "releaseYear": 2015, "rating": 9.8, "completed": true, "tags": ["open-world", "story-rich"] },
-  { "id": "1a2b3c4d-0002-4000-8000-000000000002", "title": "Genshin Impact", "genre": "RPG", "platform": "PC", "releaseYear": 2020, "rating": 8.6, "completed": false, "tags": ["open-world", "gacha", "anime"] },
-  { "id": "1a2b3c4d-0003-4000-8000-000000000003", "title": "The Sims 4", "genre": "Simulation", "platform": "PC", "releaseYear": 2014, "rating": 8.2, "completed": false, "tags": ["life-sim", "creative"] },
-  { "id": "1a2b3c4d-0004-4000-8000-000000000004", "title": "Minecraft", "genre": "Sandbox", "platform": "PC", "releaseYear": 2011, "rating": 9.2, "completed": false, "tags": ["survival", "creative", "multiplayer"] },
-  { "id": "1a2b3c4d-0005-4000-8000-000000000005", "title": "Hades", "genre": "Roguelike", "platform": "Nintendo Switch", "releaseYear": 2020, "rating": 9.3, "completed": true, "tags": ["indie", "action"] },
-  { "id": "1a2b3c4d-0006-4000-8000-000000000006", "title": "Portal 2", "genre": "Puzzle", "platform": "PC", "releaseYear": 2011, "rating": 9.5, "completed": true, "tags": ["co-op", "sci-fi"] },
-  { "id": "1a2b3c4d-0007-4000-8000-000000000007", "title": "God of War", "genre": "Action", "platform": "PlayStation 4", "releaseYear": 2018, "rating": 9.4, "completed": true, "tags": ["mythology", "story-rich"] },
-  { "id": "1a2b3c4d-0008-4000-8000-000000000008", "title": "Fortnite", "genre": "Battle Royale", "platform": "PlayStation 5", "releaseYear": 2017, "rating": 8.0, "completed": false, "tags": ["multiplayer", "shooter"] }
+  {
+    "id": "1a2b3c4d-0001-4000-8000-000000000001",
+    "title": "The Witcher 3: Wild Hunt",
+    "genre": "RPG",
+    "platform": "PC",
+    "releaseYear": 2015,
+    "rating": 9.8,
+    "completed": true,
+    "tags": [
+      "open-world",
+      "story-rich"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0002-4000-8000-000000000002",
+    "title": "Genshin Impact",
+    "genre": "RPG",
+    "platform": "PC",
+    "releaseYear": 2020,
+    "rating": 8.6,
+    "completed": false,
+    "tags": [
+      "open-world",
+      "gacha",
+      "anime"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0003-4000-8000-000000000003",
+    "title": "The Sims 4",
+    "genre": "Simulation",
+    "platform": "PC",
+    "releaseYear": 2014,
+    "rating": 8.2,
+    "completed": false,
+    "tags": [
+      "life-sim",
+      "creative"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0004-4000-8000-000000000004",
+    "title": "Minecraft",
+    "genre": "Sandbox",
+    "platform": "PC",
+    "releaseYear": 2011,
+    "rating": 9.2,
+    "completed": false,
+    "tags": [
+      "survival",
+      "creative",
+      "multiplayer"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0005-4000-8000-000000000005",
+    "title": "Hades",
+    "genre": "Roguelike",
+    "platform": "Nintendo Switch",
+    "releaseYear": 2020,
+    "rating": 9.3,
+    "completed": true,
+    "tags": [
+      "indie",
+      "action"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0006-4000-8000-000000000006",
+    "title": "Portal 2",
+    "genre": "Puzzle",
+    "platform": "PC",
+    "releaseYear": 2011,
+    "rating": 9.5,
+    "completed": true,
+    "tags": [
+      "co-op",
+      "sci-fi"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0007-4000-8000-000000000007",
+    "title": "God of War",
+    "genre": "Action",
+    "platform": "PlayStation 4",
+    "releaseYear": 2018,
+    "rating": 9.4,
+    "completed": true,
+    "tags": [
+      "mythology",
+      "story-rich"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0008-4000-8000-000000000008",
+    "title": "Fortnite",
+    "genre": "Battle Royale",
+    "platform": "PlayStation 5",
+    "releaseYear": 2017,
+    "rating": 8,
+    "completed": false,
+    "tags": [
+      "multiplayer",
+      "shooter"
+    ]
+  },
+  {
+    "title": "Hollow Knight",
+    "platform": "PC",
+    "genre": "Other",
+    "releaseYear": 2017,
+    "rating": 9.5,
+    "completed": false,
+    "tags": [
+      "metroidvania",
+      "indie"
+    ],
+    "id": "4516ad07-8437-49fd-8395-64471c73002f"
+  },
+  {
+    "title": "Celeste",
+    "genre": "Action",
+    "platform": "PC",
+    "releaseYear": 2018,
+    "rating": 9.4,
+    "completed": true,
+    "tags": [
+      "platformer",
+      "indie"
+    ],
+    "id": "78a42c50-0155-4303-91ff-de686f2b6758"
+  }
 ]
