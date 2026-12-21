@@ -1,13 +1,16 @@
 # Video Game Collection
 
-A web application for keeping a personal collection of video games. Users can view games, filter them by genre and add new games.
+A web application for keeping a personal collection of video games. Users can view games, search and filter them, and add, edit or delete games.
 
 ## Features
 
-- View all games in the collection
-- Filter games by genre
-- Add new games
-- View game information and ratings
+- View all games and info about each game
+- Add, edit and delete games
+- Search games by title
+- Filter games by genre and platform
+- Sort by release year, rating or title
+- Pagination
+- Collection stats (total games, completed, average rating)
 - Save game data in a JSON file
 - Validate data before saving
 - Log server requests
@@ -15,25 +18,40 @@ A web application for keeping a personal collection of video games. Users can vi
 ## Technologies
 
 - Node.js
+- Express
 - JavaScript
 - HTML
 - CSS
 - JSON
 
-The project uses Node.js built-in modules without Express or other frameworks.
+In Assignment 1 the project used only Node.js built-in modules. In Assignment 2 we moved it to Express and split the code into layers (routes, controllers, services, repositories, middleware).
 
 ## Project Structure
 
 ```text
 video-game-collection/
-├── modules/
+├── routes/
+├── controllers/
+├── services/
+├── repositories/
+├── middleware/
 ├── data/
 ├── public/
 ├── logs/
+├── app.js
 ├── server.js
 ├── package.json
 └── README.md
 ```
+
+- `server.js` starts the server
+- `app.js` sets up Express, middleware and routes
+- `routes/` connects URLs to controller functions
+- `controllers/` handle requests and send responses
+- `services/` contain the main logic (search, sorting, pagination)
+- `repositories/` read and write `data/games.json`
+- `middleware/` validation, logging and error handling
+- `public/` the front end
 
 ## How to Run
 
@@ -69,9 +87,42 @@ npm run dev
 | Method | Route | Description |
 |---|---|---|
 | GET | `/api/games` | Get all games |
-| GET | `/api/games?genre=RPG` | Filter games by genre |
+| GET | `/api/games/stats` | Get collection stats |
 | GET | `/api/games/:id` | Get a game by ID |
 | POST | `/api/games` | Add a new game |
+| PUT | `/api/games/:id` | Update a game |
+| PATCH | `/api/games/:id` | Update some fields of a game |
+| DELETE | `/api/games/:id` | Delete a game |
+
+`GET /api/games` supports these query parameters:
+
+- `genre`, `platform` — filter
+- `search` — search by title
+- `sort` — `releaseYear`, `rating` or `title`
+- `order` — `asc` or `desc`
+- `page`, `limit` — pagination
+
+Example:
+
+```
+/api/games?genre=RPG&sort=rating&order=desc&page=1&limit=5
+```
+
+## Game Fields
+
+```json
+{
+  "title": "The Witcher 3: Wild Hunt",
+  "genre": "RPG",
+  "platform": "PC",
+  "releaseYear": 2015,
+  "rating": 9.8,
+  "completed": true,
+  "tags": ["open-world", "story-rich"]
+}
+```
+
+The `id` is created by the server and can't be changed.
 
 ## Team
 
@@ -84,4 +135,4 @@ Group: SE-2506
 
 ## Assignment
 
-Assignment 1 — Server-Side Programming Fundamentals with Node.js
+Assignment 2 — Web Application Architecture with Express
