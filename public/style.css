@@ -107,7 +107,7 @@ button:hover {
     color: #18794e;
 }
 
-/* Список */
+/* Game list */
 .list-header {
     display: flex;
     justify-content: space-between;
@@ -119,6 +119,12 @@ button:hover {
 
 .list-header h2 {
     margin: 0;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 #count {
@@ -189,4 +195,68 @@ button:hover {
 
 .empty {
     color: #8a8fa3;
+}
+/* CRUD buttons and details */
+.form-buttons {
+    display: flex;
+    gap: 8px;
+    align-self: end;
+}
+
+.form-buttons button {
+    flex: 1;
+    white-space: nowrap;
+    padding: 10px 12px;
+}
+
+button.secondary {
+    background: #e4e6ee;
+    color: #1f2330;
+}
+
+button.secondary:hover {
+    background: #d3d6e2;
+}
+
+button.danger {
+    background: #fdecec;
+    color: #b42318;
+}
+
+button.danger:hover {
+    background: #f9d3d0;
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    justify-content: flex-end;
+}
+
+.actions button {
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+.game.editing {
+    border-color: #6c63ff;
+    box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.2);
+}
+
+.details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 16px;
+    margin: 0;
+}
+
+.details dt {
+    color: #6b7085;
+    font-size: 14px;
+}
+
+.details dd {
+    margin: 0;
+    word-break: break-all;
 }
