@@ -7,11 +7,13 @@ import {
 } from '../repositories/games.repository.js';
 import { httpError } from '../utils/httpError.js';
 
-// Fields a client is allowed to send. "id" is not here: only the server sets it.
 const FIELDS = ['title', 'platform', 'genre', 'releaseYear', 'rating', 'completed', 'tags'];
 
-// Keeps only known fields, so a client cannot add "id" or random fields.
 function pickFields(data) {
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+        throw httpError(400, 'Request body must be a JSON object');
+    }
+
     const result = {};
 
     for (const field of FIELDS) {
@@ -23,8 +25,6 @@ function pickFields(data) {
     return result;
 }
 
-// GET /api/games
-// Search, sorting and pagination (Task 3) will be added here by Participant 3.
 export async function listGames(query = {}) {
     let games = await getAllGames();
 
@@ -42,7 +42,6 @@ export async function listGames(query = {}) {
     return games;
 }
 
-// GET /api/games/:id
 export async function findGame(id) {
     const game = await getGameById(id);
 
@@ -58,13 +57,11 @@ export async function addGame(data) {
     return createGame(pickFields(data));
 }
 
-// PUT /api/games/:id: the whole record is replaced, the id stays the same
 export async function replaceGame(id, data) {
     await findGame(id);
 
     const fields = pickFields(data);
 
-    // Every field is set again, so nothing from the old record is left
     const fullRecord = {};
     for (const field of FIELDS) {
         fullRecord[field] = fields[field];
