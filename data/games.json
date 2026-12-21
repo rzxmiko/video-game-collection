@@ -108,7 +108,7 @@
   {
     "title": "Hollow Knight",
     "platform": "PC",
-    "genre": "Other",
+    "genre": "Action-adventure",
     "releaseYear": 2017,
     "rating": 9.5,
     "completed": false,
@@ -120,7 +120,7 @@
   },
   {
     "title": "Celeste",
-    "genre": "Action",
+    "genre": "Platformer",
     "platform": "PC",
     "releaseYear": 2018,
     "rating": 9.4,
@@ -130,105 +130,200 @@
       "indie"
     ],
     "id": "78a42c50-0155-4303-91ff-de686f2b6758"
-  }, 
+  },
   {
-  "id": "1a2b3c4d-0011-4000-8000-000000000011",
-  "title": "Red Dead Redemption 2",
-  "genre": "Action",
-  "platform": "PC",
-  "releaseYear": 2018,
-  "rating": 9.7,
-  "completed": true,
-  "tags": ["open-world", "story-rich"]
-},
-{
-  "id": "1a2b3c4d-0012-4000-8000-000000000012",
-  "title": "Stardew Valley",
-  "genre": "Simulation",
-  "platform": "PC",
-  "releaseYear": 2016,
-  "rating": 9.1,
-  "completed": false,
-  "tags": ["farming", "indie"]
-},
-{
-  "id": "1a2b3c4d-0013-4000-8000-000000000013",
-  "title": "Elden Ring",
-  "genre": "RPG",
-  "platform": "PlayStation 5",
-  "releaseYear": 2022,
-  "rating": 9.6,
-  "completed": false,
-  "tags": ["open-world", "fantasy"]
-},
-{
-  "id": "1a2b3c4d-0014-4000-8000-000000000014",
-  "title": "Overwatch 2",
-  "genre": "Shooter",
-  "platform": "PC",
-  "releaseYear": 2022,
-  "rating": 8.2,
-  "completed": false,
-  "tags": ["multiplayer", "team-based"]
-},
-{
-  "id": "1a2b3c4d-0015-4000-8000-000000000015",
-  "title": "Animal Crossing: New Horizons",
-  "genre": "Simulation",
-  "platform": "Nintendo Switch",
-  "releaseYear": 2020,
-  "rating": 9.0,
-  "completed": false,
-  "tags": ["life-sim", "creative"]
-},
-{
-  "id": "1a2b3c4d-0016-4000-8000-000000000016",
-  "title": "Cyberpunk 2077",
-  "genre": "RPG",
-  "platform": "PC",
-  "releaseYear": 2020,
-  "rating": 8.5,
-  "completed": true,
-  "tags": ["open-world", "sci-fi"]
-},
-{
-  "id": "1a2b3c4d-0017-4000-8000-000000000017",
-  "title": "Among Us",
-  "genre": "Other",
-  "platform": "PC",
-  "releaseYear": 2018,
-  "rating": 8.0,
-  "completed": true,
-  "tags": ["multiplayer", "social"]
-},
-{
-  "id": "1a2b3c4d-0018-4000-8000-000000000018",
-  "title": "Hogwarts Legacy",
-  "genre": "RPG",
-  "platform": "PlayStation 5",
-  "releaseYear": 2023,
-  "rating": 8.8,
-  "completed": false,
-  "tags": ["fantasy", "magic"]
-},
-{
-  "id": "1a2b3c4d-0019-4000-8000-000000000019",
-  "title": "Resident Evil 4",
-  "genre": "Horror",
-  "platform": "PlayStation 5",
-  "releaseYear": 2023,
-  "rating": 9.0,
-  "completed": false,
-  "tags": ["survival", "horror"]
-},
-{
-  "id": "1a2b3c4d-0020-4000-8000-000000000020",
-  "title": "Hollow Knight: Silksong",
-  "genre": "Other",
-  "platform": "PC",
-  "releaseYear": 2025,
-  "rating": 8.9,
-  "completed": false,
-  "tags": ["metroidvania", "indie"]
-}
+    "id": "1a2b3c4d-0011-4000-8000-000000000011",
+    "title": "Red Dead Redemption 2",
+    "genre": "Action",
+    "platform": "PC",
+    "releaseYear": 2018,
+    "rating": 9.7,
+    "completed": true,
+    "tags": [
+      "open-world",
+      "story-rich"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0012-4000-8000-000000000012",
+    "title": "Stardew Valley",
+    "genre": "Simulation",
+    "platform": "PC",
+    "releaseYear": 2016,
+    "rating": 9.1,
+    "completed": false,
+    "tags": [
+      "farming",
+      "indie"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0013-4000-8000-000000000013",
+    "title": "Elden Ring",
+    "genre": "RPG",
+    "platform": "PlayStation 5",
+    "releaseYear": 2022,
+    "rating": 9.6,
+    "completed": false,
+    "tags": [
+      "open-world",
+      "fantasy"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0014-4000-8000-000000000014",
+    "title": "Overwatch 2",
+    "genre": "Shooter",
+    "platform": "PC",
+    "releaseYear": 2022,
+    "rating": 8.2,
+    "completed": false,
+    "tags": [
+      "multiplayer",
+      "team-based"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0015-4000-8000-000000000015",
+    "title": "Animal Crossing: New Horizons",
+    "genre": "Simulation",
+    "platform": "Nintendo Switch",
+    "releaseYear": 2020,
+    "rating": 9,
+    "completed": false,
+    "tags": [
+      "life-sim",
+      "creative"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0016-4000-8000-000000000016",
+    "title": "Cyberpunk 2077",
+    "genre": "RPG",
+    "platform": "PC",
+    "releaseYear": 2020,
+    "rating": 8.5,
+    "completed": true,
+    "tags": [
+      "open-world",
+      "sci-fi"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0017-4000-8000-000000000017",
+    "title": "Among Us",
+    "genre": "Other",
+    "platform": "PC",
+    "releaseYear": 2018,
+    "rating": 8,
+    "completed": true,
+    "tags": [
+      "multiplayer",
+      "social"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0018-4000-8000-000000000018",
+    "title": "Hogwarts Legacy",
+    "genre": "RPG",
+    "platform": "PlayStation 5",
+    "releaseYear": 2023,
+    "rating": 8.8,
+    "completed": false,
+    "tags": [
+      "fantasy",
+      "magic"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0019-4000-8000-000000000019",
+    "title": "Resident Evil 4",
+    "genre": "Horror",
+    "platform": "PlayStation 5",
+    "releaseYear": 2023,
+    "rating": 9,
+    "completed": false,
+    "tags": [
+      "survival",
+      "horror"
+    ]
+  },
+  {
+    "id": "1a2b3c4d-0020-4000-8000-000000000020",
+    "title": "Hollow Knight: Silksong",
+    "genre": "Action-adventure",
+    "platform": "PC",
+    "releaseYear": 2025,
+    "rating": 8.9,
+    "completed": false,
+    "tags": [
+      "metroidvania",
+      "indie"
+    ]
+  },
+  {
+    "id": "da654c75-13f5-4d70-9a94-838a1c4043af",
+    "title": "Halo Infinite",
+    "genre": "Shooter",
+    "platform": "Xbox Series X/S",
+    "releaseYear": 2021,
+    "rating": 8,
+    "completed": false,
+    "tags": [
+      "multiplayer",
+      "sci-fi"
+    ]
+  },
+  {
+    "id": "d3587252-4468-4cfb-a8e6-ba1b2e1f408f",
+    "title": "Forza Horizon 5",
+    "genre": "Racing",
+    "platform": "Xbox Series X/S",
+    "releaseYear": 2021,
+    "rating": 9,
+    "completed": true,
+    "tags": [
+      "open-world",
+      "cars"
+    ]
+  },
+  {
+    "id": "7ecc781f-d1f3-4689-b619-f1f346f60955",
+    "title": "The Legend of Zelda: Breath of the Wild",
+    "genre": "Action-adventure",
+    "platform": "Nintendo Switch",
+    "releaseYear": 2017,
+    "rating": 9.7,
+    "completed": true,
+    "tags": [
+      "open-world",
+      "exploration"
+    ]
+  },
+  {
+    "id": "37e13da1-a49c-4bc6-bfdd-5239e11f5377",
+    "title": "Super Mario Odyssey",
+    "genre": "Platformer",
+    "platform": "Nintendo Switch",
+    "releaseYear": 2017,
+    "rating": 9.5,
+    "completed": true,
+    "tags": [
+      "family",
+      "colorful"
+    ]
+  },
+  {
+    "id": "e7631f2b-fd03-481d-97e5-173f708ca479",
+    "title": "Age of Empires II: Definitive Edition",
+    "genre": "Strategy",
+    "platform": "PC",
+    "releaseYear": 2019,
+    "rating": 8.8,
+    "completed": false,
+    "tags": [
+      "rts",
+      "historical"
+    ]
+  }
 ]
