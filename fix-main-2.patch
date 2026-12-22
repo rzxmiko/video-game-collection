@@ -1,0 +1,66 @@
+﻿diff --git a/app.js b/app.js
+index 21e91d5..3102703 100644
+--- a/app.js
++++ b/app.js
+@@ -2,10 +2,14 @@ import express from 'express';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import gamesRouter from './routes/games.routes.js';
++import { logger } from './middlewares/logger.middleware.js';
++import { notFound } from './middlewares/notFound.middleware.js';
++import { errorHandler } from './middlewares/errorHandler.middleware.js';
+ 
+ const __dirname = path.dirname(fileURLToPath(import.meta.url));
+ const app = express();
+ 
++app.use(logger); // logs every request
+ app.use(express.json());
+ app.get('/', (req, res) => {
+     res.sendFile(path.join(__dirname, 'public', 'index.html'));
+@@ -13,4 +17,7 @@ app.get('/', (req, res) => {
+ app.use(express.static(path.join(__dirname, 'public')));
+ app.use('/api/games', gamesRouter);
+ 
++app.use(notFound); // unknown address: 404
++app.use(errorHandler); // all errors, always last
++
+ export default app;
+diff --git a/public/index.html b/public/index.html
+index 7eb1c59..1b3b51c 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -166,8 +166,18 @@
+                 <button type="button" id="next-page">Next</button>
+             </div>
+         </section>
++
++        <!-- Statistics -->
++        <section class="card">
++            <h2>Statistics</h2>
++            <div id="stats-content"></div>
++        </section>
+     </main>
+ 
+     <script src="/app.js"></script>
++    <script type="module">
++        import { loadStats } from '/js/stats.js';
++        loadStats();
++    </script>
+ </body>
+ </html>
+diff --git a/services/games.service.js b/services/games.service.js
+index 6ec03de..dbca900 100644
+--- a/services/games.service.js
++++ b/services/games.service.js
+@@ -157,4 +157,9 @@ export async function removeGame(id) {
+     if (!deleted) {
+         throw httpError(404, `Game with ID ${id} does not exist`);
+     }
+-}
+\ No newline at end of file
++}
++
++// All games without filters, used by statistics
++export async function getAllRaw() {
++    return getAllGames();
++}
