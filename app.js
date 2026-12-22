@@ -1,9 +1,9 @@
 import express from "express";
 import path from "node:path";
+import gamesRouter from "./routes/games.routes.js";
 import { logger } from "./middlewares/logger.middleware.js";
 import { notFound } from "./middlewares/notFound.middleware.js";
 import { errorHandler } from "./middlewares/errorHandler.middleware.js";
-import gamesRouter from "./routes/games.routes.js"; // или { createGamesRouter } под ваш текущий файл
 
 const app = express();
 
