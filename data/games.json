@@ -325,5 +325,44 @@
       "rts",
       "historical"
     ]
+  },
+  {
+    "title": "Celeste",
+    "platform": "PC",
+    "genre": "Action",
+    "releaseYear": 2018,
+    "rating": 9.4,
+    "completed": true,
+    "tags": [
+      "platformer",
+      "indie"
+    ],
+    "id": "4ffdd466-f1c9-48bf-87bc-bd55e3e46f48"
+  },
+  {
+    "title": "Celeste",
+    "platform": "PC",
+    "genre": "Action",
+    "releaseYear": 2018,
+    "rating": 9.4,
+    "completed": true,
+    "tags": [
+      "platformer",
+      "indie"
+    ],
+    "id": "52d88edd-79dc-40b7-9f3e-7f79a267a154"
+  },
+  {
+    "title": "Celeste",
+    "platform": "PC",
+    "genre": "Action",
+    "releaseYear": 2018,
+    "rating": 9.5,
+    "completed": true,
+    "tags": [
+      "platformer",
+      "indie"
+    ],
+    "id": "c38bc48a-5b1e-4930-ac49-4e19081433b9"
   }
 ]
