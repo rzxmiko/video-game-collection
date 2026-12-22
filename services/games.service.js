@@ -158,3 +158,8 @@ export async function removeGame(id) {
         throw httpError(404, `Game with ID ${id} does not exist`);
     }
 }
+
+// All games without filters, used by statistics
+export async function getAllRaw() {
+    return getAllGames();
+}
