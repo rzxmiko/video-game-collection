@@ -1,17 +1,35 @@
-async function readAllGames(gamesService) {
-  const fn =
-    gamesService.getAllRaw ||
-    gamesService.getAll ||
-    gamesService.findAll;
+import fs from "node:fs/promises";
+import path from "node:path";
 
-  if (typeof fn !== "function") {
-    throw new Error("gamesService does not expose a method to read games");
+async function readAllGames(gamesService) {
+  const candidates = [
+    gamesService?.getAllRaw,
+    gamesService?.getAll,
+    gamesService?.findAll,
+    gamesService?.getGames,
+    gamesService?.listGames,
+    gamesService?.readGames,
+  ];
+
+  const fn = candidates.find((item) => typeof item === "function");
+  if (fn) {
+    const result = await fn.call(gamesService, { limit: 100000, page: 1 });
+    if (Array.isArray(result)) return result;
+    if (Array.isArray(result?.data)) return result.data;
+    if (Array.isArray(result?.games)) return result.games;
   }
 
-  const result = await fn.call(gamesService, { limit: 100000, page: 1 });
-  if (Array.isArray(result)) return result;
-  if (Array.isArray(result?.data)) return result.data;
-  return [];
+  const dataPath = path.resolve("data", "games.json");
+  try {
+    const raw = await fs.readFile(dataPath, "utf8");
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+    if (Array.isArray(parsed?.games)) return parsed.games;
+  } catch {
+    // Если файла нет, падаем в понятную ошибку ниже
+  }
+
+  throw new Error("gamesService does not expose a method to read games");
 }
 
 export function createStatsController(gamesService) {
