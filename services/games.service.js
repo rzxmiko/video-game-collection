@@ -6,7 +6,7 @@ import {
     deleteGame
 } from '../repositories/games.repository.js';
 import { httpError } from '../utils/httpError.js';
-import { platforms, genres, normalizeChoice } from '../modules/validate.js';
+import { platforms, genres, normalizeChoice } from '../utils/gameOptions.js';
 
 const FIELDS = ['title', 'platform', 'genre', 'releaseYear', 'rating', 'completed', 'tags'];
 
@@ -24,6 +24,23 @@ function pickFields(data) {
     }
 
     return result;
+}
+
+// Business rule: the same game on the same platform can be added only once.
+// ownId is the game being edited, so it is not compared with itself.
+async function checkDuplicate(title, platform, ownId = null) {
+    const normalize = text => text.trim().toLowerCase();
+    const games = await getAllGames();
+
+    const duplicate = games.find(game =>
+        game.id !== ownId &&
+        normalize(game.title) === normalize(title) &&
+        normalize(game.platform) === normalize(platform)
+    );
+
+    if (duplicate) {
+        throw httpError(409, `Game "${title.trim()}" for ${platform.trim()} already exists`);
+    }
 }
 
 export async function listGames(query = {}) {
@@ -127,13 +144,17 @@ export async function findGame(id) {
 
 // POST /api/games
 export async function addGame(data) {
-    return createGame(pickFields(data));
+    const fields = pickFields(data);
+    await checkDuplicate(fields.title, fields.platform);
+
+    return createGame(fields);
 }
 
 export async function replaceGame(id, data) {
     await findGame(id);
 
     const fields = pickFields(data);
+    await checkDuplicate(fields.title, fields.platform, id);
 
     const fullRecord = {};
     for (const field of FIELDS) {
@@ -145,9 +166,13 @@ export async function replaceGame(id, data) {
 
 // PATCH /api/games/:id: only the sent fields change
 export async function patchGame(id, data) {
-    await findGame(id);
+    const game = await findGame(id);
 
-    return updateGame(id, pickFields(data));
+    const fields = pickFields(data);
+    const result = { ...game, ...fields };
+    await checkDuplicate(result.title, result.platform, id);
+
+    return updateGame(id, fields);
 }
 
 // DELETE /api/games/:id
@@ -159,7 +184,27 @@ export async function removeGame(id) {
     }
 }
 
-// All games without filters, used by statistics
-export async function getAllRaw() {
-    return getAllGames();
+// GET /api/games/stats
+export async function getStats() {
+    const games = await getAllGames();
+
+    const byPlatform = {};
+    const byGenre = {};
+    let ratingSum = 0;
+
+    for (const game of games) {
+        byPlatform[game.platform] = (byPlatform[game.platform] || 0) + 1;
+        byGenre[game.genre] = (byGenre[game.genre] || 0) + 1;
+        ratingSum += game.rating;
+    }
+
+    return {
+        total: games.length,
+        // No games: there is nothing to average
+        averageRating: games.length > 0
+            ? Number((ratingSum / games.length).toFixed(2))
+            : null,
+        byPlatform,
+        byGenre
+    };
 }

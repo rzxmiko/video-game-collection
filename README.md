@@ -10,7 +10,7 @@ A web application for keeping a personal collection of video games. Users can vi
 - Filter games by genre and platform
 - Sort by release year, rating or title
 - Pagination
-- Collection stats (total games, completed, average rating)
+- Collection stats (total games, average rating, games by platform and genre)
 - Save game data in a JSON file
 - Validate data before saving
 - Log server requests
@@ -35,6 +35,7 @@ video-game-collection/
 ├── services/
 ├── repositories/
 ├── middlewares/
+├── utils/
 ├── data/
 ├── public/
 ├── logs/
@@ -51,6 +52,7 @@ video-game-collection/
 - `services/` contain the main logic (search, sorting, pagination)
 - `repositories/` read and write `data/games.json`
 - `middlewares/` validation, logging and error handling
+- `utils/` shared helpers: HTTP errors, lists of platforms and genres
 - `public/` the front end
 
 ## How to Run

@@ -49,6 +49,8 @@ function initStats() {
       loadStats();
     });
   }
+  // app.js sends this event after a game is added, edited or deleted
+  document.addEventListener('games-changed', loadStats);
   loadStats();
 }
 
