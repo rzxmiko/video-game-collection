@@ -260,3 +260,20 @@ button.danger:hover {
     margin: 0;
     word-break: break-all;
 }
+
+.filters {
+    flex-wrap: wrap;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

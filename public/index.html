@@ -11,7 +11,7 @@
         <h1>Video Game Collection</h1>
     </header>
 
-    <main> 
+    <main>
         <section class="card">
             <h2 id="form-title">Add a game</h2>
 
@@ -27,11 +27,14 @@
                         <option>PC</option>
                         <option>macOS</option>
                         <option>Linux</option>
+                        <option>PlayStation 3</option>
                         <option>PlayStation 4</option>
                         <option>PlayStation 5</option>
+                        <option>Xbox 360</option>
                         <option>Xbox One</option>
                         <option>Xbox Series X/S</option>
                         <option>Nintendo Switch</option>
+                        <option>Nintendo Switch 2</option>
                         <option>Android</option>
                         <option>iOS</option>
                         <option>Other</option>
@@ -65,56 +68,103 @@
 
                 <div class="form-buttons">
                     <button type="submit" id="submit-button">Add</button>
-                    <button type="button" id="cancel-edit" class="secondary" hidden>Cancel</button>
+                    <button type="button" id="cancel-edit" class="secondary" hidden>
+                        Cancel
+                    </button>
                 </div>
             </form>
 
-           <p id="form-message" class="message" hidden></p>
+            <p id="form-message" class="message" hidden></p>
         </section>
 
-        <!-- Details of one game (GET /api/games/:id) -->
+        <!-- Game details -->
         <section class="card" id="details-card" hidden>
             <div class="list-header">
                 <h2>Game details</h2>
-                <button type="button" id="close-details" class="secondary">Close</button>
+                <button type="button" id="close-details" class="secondary">
+                    Close
+                </button>
             </div>
+
             <dl id="details" class="details"></dl>
         </section>
 
+        <!-- Game list -->
         <section class="card">
-            <div class="list-header">
-                <h2>My games <span id="count"></span></h2>
+            <h2>My games <span id="count"></span></h2>
 
-                <div class="filters">
-                    <label>
-                        Platform
-                        <select id="platform-filter">
-                            <option value="">All platforms</option>
-                            <option>PC</option>
-                            <option>macOS</option>
-                            <option>Linux</option>
-                            <option>PlayStation 4</option>
-                            <option>PlayStation 5</option>
-                            <option>Xbox One</option>
-                            <option>Xbox Series X/S</option>
-                            <option>Nintendo Switch</option>
-                            <option>Android</option>
-                            <option>iOS</option>
-                            <option>Other</option>
-                        </select>
-                    </label>
+            <div class="filters">
+                <label>
+                    Platform
+                    <select id="platform-filter">
+                        <option value="">All platforms</option>
+                        <option>PC</option>
+                        <option>macOS</option>
+                        <option>Linux</option>
+                        <option>PlayStation 3</option>
+                        <option>PlayStation 4</option>
+                        <option>PlayStation 5</option>
+                        <option>Xbox 360</option>
+                        <option>Xbox One</option>
+                        <option>Xbox Series X/S</option>
+                        <option>Nintendo Switch</option>
+                        <option>Nintendo Switch 2</option>
+                        <option>Android</option>
+                        <option>iOS</option>
+                        <option>Other</option>
+                    </select>
+                </label>
 
-                    <label>
-                        Genre
-                        <select id="genre-filter" class="genre-select">
-                            <option value="">All genres</option>
-                        </select>
-                    </label>
-                </div>
+                <label>
+                    Genre
+                    <select id="genre-filter" class="genre-select">
+                        <option value="">All genres</option>
+                    </select>
+                </label>
+
+                <label>
+                    Search
+                    <input type="search" id="search" placeholder="Search games">
+                </label>
+
+                <label>
+                    Sort by
+                    <select id="sort">
+                        <option value="title">Title</option>
+                        <option value="releaseYear">Release year</option>
+                        <option value="rating">Rating</option>
+                    </select>
+                </label>
+
+                <label>
+                    Order
+                    <select id="order">
+                        <option value="asc">Ascending</option>
+                        <option value="desc">Descending</option>
+                    </select>
+                </label>
+
+                <label>
+                    Games per page
+                    <select id="limit">
+                        <option value="5">5</option>
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                    </select>
+                </label>
             </div>
 
             <p id="list-message" class="message" hidden></p>
+
             <ul id="game-list" class="game-list"></ul>
+
+            <p id="list-status" role="status"></p>
+
+            <div class="pagination">
+                <button type="button" id="prev-page">Previous</button>
+                <span id="page-info"></span>
+                <button type="button" id="next-page">Next</button>
+            </div>
         </section>
     </main>
 

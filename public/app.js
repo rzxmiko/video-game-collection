@@ -23,6 +23,18 @@ const closeDetailsButton = document.getElementById('close-details');
 // id of the game being edited; null means the form creates a new game
 let editingId = null;
 
+const searchInput = document.getElementById('search');
+const sortSelect = document.getElementById('sort');
+const orderSelect = document.getElementById('order');
+const limitSelect = document.getElementById('limit');
+const prevButton = document.getElementById('prev-page');
+const nextButton = document.getElementById('next-page');
+const pageInfo = document.getElementById('page-info');
+const listStatus = document.getElementById('list-status');
+
+let currentPage = 1;
+let latestRequest = 0;
+
 document.querySelectorAll('.genre-select').forEach(select => {
     for (const genre of GENRES) {
         const option = document.createElement('option');
@@ -127,36 +139,83 @@ function renderGame(game) {
 
 // GET /api/games?platform=...&genre=...
 async function loadGames() {
+    const requestId = ++latestRequest;
     const params = new URLSearchParams();
-    if (platformFilter.value) params.set('platform', platformFilter.value);
-    if (genreFilter.value) params.set('genre', genreFilter.value);
 
-    const query = params.toString();
-    const url = query ? `/api/games?${query}` : '/api/games';
+    if (platformFilter.value) {
+        params.set('platform', platformFilter.value);
+    }
+
+    if (genreFilter.value) {
+        params.set('genre', genreFilter.value);
+    }
+
+    if (searchInput.value.trim()) {
+        params.set('search', searchInput.value.trim());
+    }
+
+    params.set('sort', sortSelect.value);
+    params.set('order', orderSelect.value);
+    params.set('page', currentPage);
+    params.set('limit', limitSelect.value);
+
+    // Loading state
+    showMessage(listStatus, 'Loading games...', 'loading');
+    list.replaceChildren();
+    prevButton.disabled = true;
+    nextButton.disabled = true;
 
     try {
-        const body = await api(url);
+        const body = await api(`/api/games?${params.toString()}`);
 
-        // Works with a plain array and with { data, pagination } (Task 3)
-        const games = Array.isArray(body) ? body : body.data;
-        const total = body.pagination?.totalItems ?? games.length;
+        if (requestId !== latestRequest) return;
 
-        list.replaceChildren();
-        count.textContent = `(${total})`;
+        const games = body.data;
+        const pagination = body.pagination;
 
+        if (pagination.totalPages > 0 &&
+            currentPage > pagination.totalPages) {
+            currentPage = pagination.totalPages;
+            return loadGames();
+        }
+
+        count.textContent = `(${pagination.totalItems})`;
+
+        pageInfo.textContent =
+            `Page ${pagination.totalPages ? pagination.page : 0} of ${pagination.totalPages}`;
+
+        prevButton.disabled = currentPage <= 1;
+        nextButton.disabled = currentPage >= pagination.totalPages;
+
+        // Empty state
         if (games.length === 0) {
-            const empty = document.createElement('li');
-            empty.className = 'empty';
-            empty.textContent = 'No games found';
-            list.append(empty);
+            showMessage(listStatus, 'No games found', 'empty');
             return;
         }
 
         for (const game of games) {
             list.append(renderGame(game));
         }
+
+        // Success state
+        showMessage(
+            listStatus,
+            `${games.length} games shown`,
+            'success'
+        );
+
     } catch (error) {
-        showMessage(listMessage, `Could not load games. ${error.message}`, 'error');
+        if (requestId !== latestRequest) return;
+
+        count.textContent = '';
+        pageInfo.textContent = '';
+
+        // Error state
+        showMessage(
+            listStatus,
+            `Could not load games. ${error.message}`,
+            'error'
+        );
     }
 }
 
@@ -297,11 +356,28 @@ closeDetailsButton.addEventListener('click', () => {
 
 // Hide the list message when filters change
 function onFilterChange() {
+    currentPage = 1;
     listMessage.hidden = true;
     loadGames();
 }
 
 platformFilter.addEventListener('change', onFilterChange);
 genreFilter.addEventListener('change', onFilterChange);
+searchInput.addEventListener('input', onFilterChange);
+sortSelect.addEventListener('change', onFilterChange);
+orderSelect.addEventListener('change', onFilterChange);
+limitSelect.addEventListener('change', onFilterChange);
+
+prevButton.addEventListener('click', () => {
+    if (currentPage > 1) {
+        currentPage--;
+        loadGames();
+    }
+});
+
+nextButton.addEventListener('click', () => {
+    currentPage++;
+    loadGames();
+});
 
 loadGames();
