@@ -34,7 +34,7 @@ video-game-collection/
 ├── controllers/
 ├── services/
 ├── repositories/
-├── middleware/
+├── middlewares/
 ├── data/
 ├── public/
 ├── logs/
@@ -50,7 +50,7 @@ video-game-collection/
 - `controllers/` handle requests and send responses
 - `services/` contain the main logic (search, sorting, pagination)
 - `repositories/` read and write `data/games.json`
-- `middleware/` validation, logging and error handling
+- `middlewares/` validation, logging and error handling
 - `public/` the front end
 
 ## How to Run

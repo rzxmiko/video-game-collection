@@ -325,31 +325,5 @@
       "rts",
       "historical"
     ]
-  },
-  {
-    "title": "Hollow Knight",
-    "platform": "PC",
-    "genre": "Action",
-    "releaseYear": 2017,
-    "rating": 9,
-    "completed": false,
-    "tags": [
-      "metroidvania",
-      "indie"
-    ],
-    "id": "354a20d7-6f36-4231-aeb5-4b1a3748d9a7"
-  },
-  {
-    "title": "Hollow Knight",
-    "platform": "PC",
-    "genre": "Action",
-    "releaseYear": 2017,
-    "rating": 9,
-    "completed": false,
-    "tags": [
-      "metroidvania",
-      "indie"
-    ],
-    "id": "50e62445-f47f-4203-ad57-4d1722fff16e"
   }
 ]
