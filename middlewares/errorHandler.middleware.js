@@ -1,8 +1,18 @@
+// Short names for the "error" field, details go to "message"
+const ERROR_NAMES = {
+  400: "Bad Request",
+  404: "Not Found",
+  405: "Method Not Allowed",
+  409: "Conflict",
+  500: "Internal Server Error",
+};
+
 export function errorHandler(err, req, res, _next) {
   // Битый JSON от express.json()
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
     return res.status(400).json({
-      error: "Invalid JSON",
+      error: "Bad Request",
+      message: "Invalid JSON",
       requestId: req.requestId,
       details: [{ field: "body", message: "Malformed JSON payload" }],
     });
@@ -29,7 +39,9 @@ export function errorHandler(err, req, res, _next) {
   }
 
   res.status(safeStatus).json({
-    error: isServerError ? "Internal Server Error" : err.message || "Request Error",
+    error: ERROR_NAMES[safeStatus],
+    // 500: do not show internal details to the client
+    message: isServerError ? "Unexpected server error" : err.message || "Request error",
     requestId: req.requestId,
     details: Array.isArray(err.details) ? err.details : [],
   });

@@ -251,6 +251,11 @@ async function showDetails(id) {
     }
 }
 
+// Tells stats.js that the games changed, so the statistics must be reloaded
+function notifyGamesChanged() {
+    document.dispatchEvent(new Event('games-changed'));
+}
+
 function getFormData() {
     const fd = new FormData(form);
 
@@ -321,6 +326,7 @@ form.addEventListener('submit', async event => {
         );
         stopEdit();
         loadGames();
+        notifyGamesChanged();
     } catch (error) {
         showMessage(formMessage, error.message, 'error');
     }
@@ -337,6 +343,7 @@ async function removeGame(game) {
         if (editingId === game.id) stopEdit();
         detailsCard.hidden = true;
 
+        notifyGamesChanged();
         await loadGames();
         showMessage(listMessage, `Game "${game.title}" deleted.`, 'success');
     } catch (error) {

@@ -1,16 +1,7 @@
-import { platforms, genres, normalizeChoice } from "../modules/validate.js";
+import { platforms, genres, normalizeChoice } from "../utils/gameOptions.js";
 
 function isNonEmptyString(value) {
   return typeof value === "string" && value.trim().length > 0;
-}
-
-function toFiniteNumber(value) {
-  if (typeof value === "number") return Number.isFinite(value) ? value : NaN;
-  if (typeof value === "string" && value.trim() !== "") {
-    const num = Number(value);
-    return Number.isFinite(num) ? num : NaN;
-  }
-  return NaN;
 }
 
 export function validateGame(req, res, next) {
@@ -20,6 +11,7 @@ export function validateGame(req, res, next) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return res.status(400).json({
       error: "Validation failed",
+      message: "Request body must be a JSON object",
       requestId: req.requestId ?? null,
       details: [{ field: "body", message: "Request body must be a JSON object" }],
     });
@@ -72,8 +64,8 @@ export function validateGame(req, res, next) {
     }
   }
 
-  if (has("releaseYear")) {
-    const year = toFiniteNumber(body.releaseYear);
+  if (requireAll || has("releaseYear")) {
+    const year = body.releaseYear;
     const maxYear = new Date().getFullYear() + 1;
     if (!Number.isInteger(year) || year < 1970 || year > maxYear) {
       details.push({
@@ -83,9 +75,9 @@ export function validateGame(req, res, next) {
     }
   }
 
-  if (has("rating")) {
-    const rating = toFiniteNumber(body.rating);
-    if (Number.isNaN(rating) || rating < 0 || rating > 10) {
+  if (requireAll || has("rating")) {
+    const rating = body.rating;
+    if (!Number.isFinite(rating) || rating < 0 || rating > 10) {
       details.push({
         field: "rating",
         message: "rating must be a number between 0 and 10",
@@ -93,14 +85,14 @@ export function validateGame(req, res, next) {
     }
   }
 
-  if (has("completed") && typeof body.completed !== "boolean") {
+  if ((requireAll || has("completed")) && typeof body.completed !== "boolean") {
     details.push({
       field: "completed",
       message: "completed must be a boolean",
     });
   }
 
-  if (has("tags") && (!Array.isArray(body.tags) || !body.tags.every(isNonEmptyString))) {
+  if ((requireAll || has("tags")) && (!Array.isArray(body.tags) || !body.tags.every(isNonEmptyString))) {
     details.push({
       field: "tags",
       message: "tags must be an array of non-empty strings",
@@ -110,6 +102,7 @@ export function validateGame(req, res, next) {
   if (details.length > 0) {
     return res.status(400).json({
       error: "Validation failed",
+      message: "Some fields are missing or invalid",
       requestId: req.requestId ?? null,
       details,
     });
