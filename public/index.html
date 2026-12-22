@@ -77,6 +77,18 @@
             <p id="form-message" class="message" hidden></p>
         </section>
 
+        <!-- Statistics -->
+        <section class="card" id="stats-panel">
+            <div class="list-header">
+                <h2>Statistics</h2>
+                <button type="button" id="refresh-stats" class="secondary">
+                    Refresh
+                </button>
+            </div>
+
+            <div id="stats-content" role="status">Loading statistics...</div>
+        </section>
+
         <!-- Game details -->
         <section class="card" id="details-card" hidden>
             <div class="list-header">
@@ -169,5 +181,6 @@
     </main>
 
     <script src="/app.js"></script>
+    <script src="/js/stats.js"></script>
 </body>
 </html>
