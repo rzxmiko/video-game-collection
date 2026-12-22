@@ -1,34 +1,44 @@
-// 1. Статистика ОБЯЗАТЕЛЬНО до /:id
-router.get("/stats", statsController.getStats);
-router.all("/stats", (_req, res, next) => {
-  const err = new Error("Method Not Allowed");
-  err.status = 405;
-  next(err);
-});
-
-// 2. Далее CRUD-маршруты Участника 2 и query-логика Участника 3
-router.post("/", validateGame, gamesController.create);
-router.put("/:id", validateGame, gamesController.replace);
-router.patch("/:id", validateGame, gamesController.update);
-router.get("/:id", gamesController.getById);
-router.delete("/:id", gamesController.remove);
 import { Router } from 'express';
-import * as gamesController from '../controllers/games.controller.js';
+import * as defaultGamesController from '../controllers/games.controller.js';
+import * as defaultGamesService from '../services/games.service.js';
+import { validateGame } from '../middlewares/validateGame.middleware.js';
+import { createStatsController } from '../controllers/stats.controller.js';
 
-const router = Router();
+export function createGamesRouter(
+  gamesController = defaultGamesController,
+  gamesService = defaultGamesService
+) {
+  const router = Router();
+  const statsController = createStatsController(gamesService);
 
-// Routes only connect a method and a path to a controller: no logic here.
-// Participant 4 adds validateGame before create / replace / update,
-// the statistics route (it must stay ABOVE '/:id') and 405 for other methods.
+  const getAllHandler = gamesController.getAll;
+  const getOneHandler = gamesController.getOne ?? gamesController.getById;
+  const createHandler = gamesController.create;
+  const replaceHandler = gamesController.replace;
+  const updateHandler = gamesController.update;
+  const removeHandler = gamesController.remove ?? gamesController.delete;
 
-router.route('/')
-    .get(gamesController.getAll)
-    .post(gamesController.create);
+  // 1. Статистика строго ДО /:id
+  router.get('/stats', statsController.getStats);
+  router.all('/stats', (_req, res, next) => {
+    const err = new Error('Method Not Allowed');
+    err.status = 405;
+    next(err);
+  });
 
-router.route('/:id')
-    .get(gamesController.getOne)
-    .put(gamesController.replace)
-    .patch(gamesController.update)
-    .delete(gamesController.remove);
+  // 2. Коллекция и CRUD
+  router.route('/')
+    .get(getAllHandler)
+    .post(validateGame, createHandler);
 
+  router.route('/:id')
+    .get(getOneHandler)
+    .put(validateGame, replaceHandler)
+    .patch(validateGame, updateHandler)
+    .delete(removeHandler);
+
+  return router;
+}
+
+const router = createGamesRouter();
 export default router;
