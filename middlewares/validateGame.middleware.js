@@ -1,4 +1,15 @@
-const ALLOWED_PLATFORMS = ["PC", "PS5", "Xbox", "Switch", "Mobile", "Other"];
+const ALLOWED_PLATFORMS = [
+  "PC",
+  "PlayStation 5",
+  "PS5",
+  "PlayStation 4",
+  "PS4",
+  "Xbox Series X/S",
+  "Xbox",
+  "Nintendo Switch",
+  "Switch",
+  "Mobile",
+];
 
 function isNonEmptyString(value) {
   return typeof value === "string" && value.trim().length > 0;
@@ -18,38 +29,33 @@ export function validateGame(req, res, next) {
 
   const details = [];
 
-  // Защита id: запрещаем передавать/менять id в теле запроса
   if (Object.prototype.hasOwnProperty.call(body, "id")) {
     details.push({
       field: "id",
-      message: "Field 'id' is read-only and cannot be set or modified",
+      message: "Field 'id' is read-only and cannot be sent in request body",
     });
   }
 
   const requireAll = method === "POST" || method === "PUT";
-  const hasTitle = Object.prototype.hasOwnProperty.call(body, "title");
-  const hasPlatform = Object.prototype.hasOwnProperty.call(body, "platform");
-  const hasGenre = Object.prototype.hasOwnProperty.call(body, "genre");
-  const hasYear = Object.prototype.hasOwnProperty.call(body, "releaseYear");
-  const hasRating = Object.prototype.hasOwnProperty.call(body, "rating");
+  const fields = ["title", "platform", "genre", "releaseYear", "rating"];
+  const present = Object.fromEntries(
+    fields.map((f) => [f, Object.prototype.hasOwnProperty.call(body, f)])
+  );
 
-  if (method === "PATCH" && !hasTitle && !hasPlatform && !hasGenre && !hasYear && !hasRating) {
+  if (method === "PATCH" && !fields.some((f) => present[f])) {
     details.push({
       field: "body",
-      message: "At least one updatable field must be provided for PATCH",
+      message: "Provide at least one updatable field for PATCH",
     });
   }
 
-  if (requireAll || hasTitle) {
+  if (requireAll || present.title) {
     if (!isNonEmptyString(body.title) || body.title.trim().length > 120) {
-      details.push({
-        field: "title",
-        message: "title must be a non-empty string up to 120 characters",
-      });
+      details.push({ field: "title", message: "title is required (1..120 chars)" });
     }
   }
 
-  if (requireAll || hasPlatform) {
+  if (requireAll || present.platform) {
     if (!isNonEmptyString(body.platform) || !ALLOWED_PLATFORMS.includes(body.platform.trim())) {
       details.push({
         field: "platform",
@@ -58,16 +64,13 @@ export function validateGame(req, res, next) {
     }
   }
 
-  if (requireAll || hasGenre) {
+  if (requireAll || present.genre) {
     if (!isNonEmptyString(body.genre) || body.genre.trim().length > 60) {
-      details.push({
-        field: "genre",
-        message: "genre must be a non-empty string up to 60 characters",
-      });
+      details.push({ field: "genre", message: "genre is required (1..60 chars)" });
     }
   }
 
-  if (hasYear) {
+  if (requireAll || present.releaseYear) {
     const year = Number(body.releaseYear);
     const maxYear = new Date().getFullYear() + 1;
     if (!Number.isInteger(year) || year < 1970 || year > maxYear) {
@@ -78,13 +81,10 @@ export function validateGame(req, res, next) {
     }
   }
 
-  if (hasRating) {
+  if (requireAll || present.rating) {
     const rating = Number(body.rating);
     if (Number.isNaN(rating) || rating < 0 || rating > 10) {
-      details.push({
-        field: "rating",
-        message: "rating must be a number between 0 and 10",
-      });
+      details.push({ field: "rating", message: "rating must be a number between 0 and 10" });
     }
   }
 

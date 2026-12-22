@@ -11,7 +11,7 @@
         <h1>Video Game Collection</h1>
     </header>
 
-    <main> 
+    <main>
         <section class="card">
             <h2 id="form-title">Add a game</h2>
 
@@ -69,7 +69,7 @@
                 </div>
             </form>
 
-           <p id="form-message" class="message" hidden></p>
+            <p id="form-message" class="message" hidden></p>
         </section>
 
         <!-- Details of one game (GET /api/games/:id) -->
@@ -79,6 +79,15 @@
                 <button type="button" id="close-details" class="secondary">Close</button>
             </div>
             <dl id="details" class="details"></dl>
+        </section>
+
+        <!-- Collection Statistics (GET /api/games/stats) -->
+        <section class="card" id="stats-panel">
+            <div class="list-header">
+                <h2>Collection statistics</h2>
+                <button type="button" id="refresh-stats" class="secondary">Refresh</button>
+            </div>
+            <div id="stats-content">Loading stats...</div>
         </section>
 
         <section class="card">
@@ -119,5 +128,22 @@
     </main>
 
     <script src="/app.js"></script>
+    <script type="module">
+        import { loadStats } from "/js/stats.js";
+
+        loadStats();
+
+        const refreshBtn = document.getElementById("refresh-stats");
+        if (refreshBtn) {
+            refreshBtn.addEventListener("click", () => loadStats());
+        }
+
+        const gameForm = document.getElementById("game-form");
+        if (gameForm) {
+            gameForm.addEventListener("submit", () => {
+                setTimeout(() => loadStats(), 400);
+            });
+        }
+    </script>
 </body>
 </html>
