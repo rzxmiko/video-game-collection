@@ -1,5 +1,5 @@
-console.log('CURRENT APP.JS IS RUNNING'); 
-console.log('External router connected'); 
+console.log('CURRENT APP.JS IS RUNNING');
+console.log('External router connected');
 
 import express from 'express';
 import path from 'node:path';
@@ -7,12 +7,11 @@ import { fileURLToPath } from 'node:url';
 
 import gamesRouter from './routes/games.routes.js';
 import externalRouter from './routes/external.routes.js';
+import genresRouter from './routes/genres.routes.js';
 
 import { logger } from './middlewares/logger.middleware.js';
 import { notFound } from './middlewares/notFound.middleware.js';
 import { errorHandler } from './middlewares/errorHandler.middleware.js';
-
-import genresRouter from './routes/genres.routes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 

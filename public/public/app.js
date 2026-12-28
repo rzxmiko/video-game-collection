@@ -1,11 +1,3 @@
-const GENRES = [
-    'Action', 'Adventure', 'Action-adventure',
-    'RPG', 'Simulation', 'Sandbox', 'Roguelike',
-    'Puzzle', 'Battle Royale', 'Shooter',
-    'Horror', 'Strategy', 'Racing', 'Sports',
-    'Platformer', 'Survival', 'Fighting', 'Other'
-];
-
 const form = document.getElementById('game-form');
 const formTitle = document.getElementById('form-title');
 const submitButton = document.getElementById('submit-button');
@@ -65,15 +57,6 @@ async function loadGenreOptions() {
         showMessage(formMessage, `Could not load genres. ${error.message}`, 'error');
     }
 }
-
-document.querySelectorAll('.genre-select').forEach(select => {
-    for (const genre of GENRES) {
-        const option = document.createElement('option');
-        option.value = genre;
-        option.textContent = genre;
-        select.append(option);
-    }
-});
 
 function showMessage(element, text, type) {
     element.textContent = text;
@@ -295,7 +278,7 @@ function getFormData() {
     return {
         title: fd.get('title'),
         platform: fd.get('platform'),
-        // id of the chosen genre; empty choice → null, so the server returns 400
+        // id of the chosen genre; empty choice -> null, so the server returns 400
         genreId: toNumber(fd.get('genreId')),
         releaseYear: toNumber(fd.get('releaseYear')),
         rating: toNumber(fd.get('rating')),
@@ -427,71 +410,72 @@ const externalQuery = document.getElementById('external-query');
 const externalResults = document.getElementById('external-results');
 const externalMessage = document.getElementById('external-message');
 
-externalForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
+if (externalForm && externalQuery && externalResults && externalMessage) {
+    externalForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
 
-    const query = externalQuery.value.trim();
+        const query = externalQuery.value.trim();
 
-    externalResults.replaceChildren();
+        externalResults.replaceChildren();
 
-    if (!query) {
-        showMessage(
-            externalMessage,
-            'Please enter a game title.',
-            'error'
-        );
-        return;
-    }
-
-    showMessage(
-        externalMessage,
-        'Searching...',
-        'loading'
-    );
-
-    try {
-        const result = await api(
-            `/api/external?query=${encodeURIComponent(query)}`
-        );
-
-        for (const game of result.data) {
-            const article = document.createElement('article');
-
-            const title = document.createElement('h3');
-            title.textContent = game.title;
-
-            const worth = document.createElement('p');
-            worth.textContent = `Value: ${game.worth}`;
-
-            const platforms = document.createElement('p');
-            platforms.textContent = `Platforms: ${game.platforms}`;
-
-            article.append(title, worth, platforms);
-
-            if (game.url) {
-                const link = document.createElement('a');
-                link.href = game.url;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                link.textContent = 'Open offer';
-
-                article.append(link);
-            }
-
-            externalResults.append(article);
+        if (!query) {
+            showMessage(
+                externalMessage,
+                'Please enter a game title.',
+                'error'
+            );
+            return;
         }
 
         showMessage(
             externalMessage,
-            'External results loaded successfully!',
-            'success'
+            'Searching...',
+            'loading'
         );
 
-    } catch (error) {
-        showMessage(
-            externalMessage,
-            error.message,
-            'error'
-        );
-    }
-});
+        try {
+            const result = await api(
+                `/api/external?query=${encodeURIComponent(query)}`
+            );
+
+            for (const game of result.data) {
+                const article = document.createElement('article');
+
+                const title = document.createElement('h3');
+                title.textContent = game.title;
+
+                const worth = document.createElement('p');
+                worth.textContent = `Value: ${game.worth}`;
+
+                const platforms = document.createElement('p');
+                platforms.textContent = `Platforms: ${game.platforms}`;
+
+                article.append(title, worth, platforms);
+
+                if (game.url) {
+                    const link = document.createElement('a');
+                    link.href = game.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = 'Open offer';
+
+                    article.append(link);
+                }
+
+                externalResults.append(article);
+            }
+
+            showMessage(
+                externalMessage,
+                'External results loaded successfully!',
+                'success'
+            );
+        } catch (error) {
+            showMessage(
+                externalMessage,
+                error.message,
+                'error'
+            );
+        }
+    });
+}

@@ -107,6 +107,11 @@ button:hover {
     color: #18794e;
 }
 
+.message.loading {
+    background: #eef0ff;
+    color: #4b44c9;
+}
+
 /* Game list */
 .list-header {
     display: flex;
@@ -196,6 +201,7 @@ button:hover {
 .empty {
     color: #8a8fa3;
 }
+
 /* CRUD buttons and details */
 .form-buttons {
     display: flex;
@@ -261,10 +267,6 @@ button.danger:hover {
     word-break: break-all;
 }
 
-.filters {
-    flex-wrap: wrap;
-}
-
 .pagination {
     display: flex;
     justify-content: center;
@@ -276,4 +278,44 @@ button.danger:hover {
 .pagination button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* External API results */
+.external-results {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.external-results article {
+    border: 1px solid #e4e6ee;
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.external-results h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.external-results p {
+    margin: 0;
+    font-size: 14px;
+    color: #555a6e;
+}
+
+.external-results a {
+    margin-top: auto;
+    color: #6c63ff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.external-results a:hover {
+    text-decoration: underline;
 }
