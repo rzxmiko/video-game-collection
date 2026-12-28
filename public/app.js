@@ -35,6 +35,37 @@ const listStatus = document.getElementById('list-status');
 let currentPage = 1;
 let latestRequest = 0;
 
+const genreSelect = document.getElementById('genre-select');
+
+// Form dropdown: genres come from the database through GET /api/genres.
+// The option value is the genre id (sent to the server), the text is its name.
+async function loadGenreOptions() {
+    try {
+        const genres = await api('/api/genres');
+
+        genreSelect.replaceChildren();
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Choose a genre';
+        genreSelect.append(placeholder);
+
+        for (const genre of genres) {
+            const option = document.createElement('option');
+            option.value = genre.id;
+            option.textContent = genre.name;
+            genreSelect.append(option);
+        }
+    } catch (error) {
+        genreSelect.replaceChildren();
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'Could not load genres';
+        genreSelect.append(option);
+        showMessage(formMessage, `Could not load genres. ${error.message}`, 'error');
+    }
+}
+
 document.querySelectorAll('.genre-select').forEach(select => {
     for (const genre of GENRES) {
         const option = document.createElement('option');
@@ -264,7 +295,8 @@ function getFormData() {
     return {
         title: fd.get('title'),
         platform: fd.get('platform'),
-        genre: fd.get('genre'),
+        // id of the chosen genre; empty choice → null, so the server returns 400
+        genreId: toNumber(fd.get('genreId')),
         releaseYear: toNumber(fd.get('releaseYear')),
         rating: toNumber(fd.get('rating')),
         completed: fd.get('completed') === 'on',
@@ -281,7 +313,7 @@ function startEdit(game) {
 
     form.elements.title.value = game.title;
     form.elements.platform.value = game.platform;
-    form.elements.genre.value = game.genre;
+    form.elements.genreId.value = String(game.genreId);
     form.elements.releaseYear.value = game.releaseYear;
     form.elements.rating.value = game.rating;
     form.elements.tags.value = (game.tags ?? []).join(', ');
@@ -388,6 +420,7 @@ nextButton.addEventListener('click', () => {
 });
 
 loadGames();
+loadGenreOptions();
 
 const externalForm = document.getElementById('external-form');
 const externalQuery = document.getElementById('external-query');

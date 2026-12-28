@@ -43,7 +43,10 @@
 
                 <label>
                     Genre
-                    <select name="genre" class="genre-select"></select>
+                    <!-- Options are loaded from GET /api/genres: value = id, text = name -->
+                    <select name="genreId" id="genre-select" required>
+                        <option value="">Loading genres...</option>
+                    </select>
                 </label>
 
                 <label>
