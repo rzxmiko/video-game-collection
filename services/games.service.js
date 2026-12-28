@@ -8,7 +8,20 @@ import {
 import { httpError } from '../utils/httpError.js';
 import { platforms, genres, normalizeChoice } from '../utils/gameOptions.js';
 
-const FIELDS = ['title', 'platform', 'genre', 'releaseYear', 'rating', 'completed', 'tags'];
+// genreId is the id from the genres table (the form sends it from the dropdown)
+const FIELDS = ['title', 'platform', 'genreId', 'releaseYear', 'rating', 'completed', 'tags'];
+
+// IDs in PostgreSQL are positive integers. "abc", "1.5" or "-1" is a client error: 400.
+// 2147483647 is the largest INTEGER in PostgreSQL.
+function parseId(id) {
+    const number = Number(id);
+
+    if (!/^\d+$/.test(id) || number < 1 || number > 2147483647) {
+        throw httpError(400, `Invalid ID: ${id}. ID must be a positive integer`);
+    }
+
+    return number;
+}
 
 function pickFields(data) {
     if (typeof data !== 'object' || data === null || Array.isArray(data)) {
@@ -85,27 +98,7 @@ export async function listGames(query = {}) {
         throw httpError(400, 'Invalid limit');
     }
 
-    let games = await getAllGames();
-
-    // Filtering
-    if (platform) {
-        games = games.filter(game =>
-            game.platform.toLowerCase() === platform.trim().toLowerCase()
-        );
-    }
-
-    if (genre) {
-        games = games.filter(game =>
-            game.genre.toLowerCase() === genre.trim().toLowerCase()
-        );
-    }
-
-    // Search
-    if (search) {
-        games = games.filter(game =>
-            game.title.toLowerCase().includes(search.trim().toLowerCase())
-        );
-    }
+    const games = await getAllGames({ platform, genre, search });
 
     // Sorting
     games.sort((a, b) => {
@@ -132,8 +125,9 @@ export async function listGames(query = {}) {
     };
 }
 
+// GET /api/games/:id
 export async function findGame(id) {
-    const game = await getGameById(id);
+    const game = await getGameById(parseId(id));
 
     if (!game) {
         throw httpError(404, `Game with ID ${id} does not exist`);
@@ -150,34 +144,37 @@ export async function addGame(data) {
     return createGame(fields);
 }
 
+// PUT /api/games/:id: the whole record is replaced
 export async function replaceGame(id, data) {
-    await findGame(id);
+    const gameId = parseId(id);
+    await findGame(gameId);
 
     const fields = pickFields(data);
-    await checkDuplicate(fields.title, fields.platform, id);
+    await checkDuplicate(fields.title, fields.platform, gameId);
 
     const fullRecord = {};
     for (const field of FIELDS) {
         fullRecord[field] = fields[field];
     }
 
-    return updateGame(id, fullRecord);
+    return updateGame(gameId, fullRecord);
 }
 
 // PATCH /api/games/:id: only the sent fields change
 export async function patchGame(id, data) {
-    const game = await findGame(id);
+    const gameId = parseId(id);
+    const game = await findGame(gameId);
 
     const fields = pickFields(data);
     const result = { ...game, ...fields };
-    await checkDuplicate(result.title, result.platform, id);
+    await checkDuplicate(result.title, result.platform, gameId);
 
-    return updateGame(id, fields);
+    return updateGame(gameId, fields);
 }
 
 // DELETE /api/games/:id
 export async function removeGame(id) {
-    const deleted = await deleteGame(id);
+    const deleted = await deleteGame(parseId(id));
 
     if (!deleted) {
         throw httpError(404, `Game with ID ${id} does not exist`);

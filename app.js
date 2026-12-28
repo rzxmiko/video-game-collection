@@ -12,6 +12,8 @@ import { logger } from './middlewares/logger.middleware.js';
 import { notFound } from './middlewares/notFound.middleware.js';
 import { errorHandler } from './middlewares/errorHandler.middleware.js';
 
+import genresRouter from './routes/genres.routes.js';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
@@ -31,6 +33,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // API routes
 app.use('/api/games', gamesRouter);
 app.use('/api/external', externalRouter);
+app.use('/api/genres', genresRouter);
 
 console.log('External API route connected');
 
