@@ -1,4 +1,4 @@
-import { platforms, genres, normalizeChoice } from "../utils/gameOptions.js";
+import { platforms, normalizeChoice } from "../utils/gameOptions.js";
 
 function isNonEmptyString(value) {
   return typeof value === "string" && value.trim().length > 0;
@@ -28,7 +28,7 @@ export function validateGame(req, res, next) {
   }
 
   const requireAll = method === "POST" || method === "PUT";
-  const updatableKeys = ["title", "platform", "genre", "releaseYear", "rating", "completed", "tags"];
+  const updatableKeys = ["title", "platform", "genreId", "releaseYear", "rating", "completed", "tags"];
 
   if (method === "PATCH" && !updatableKeys.some(has)) {
     details.push({
@@ -55,11 +55,13 @@ export function validateGame(req, res, next) {
     }
   }
 
-  if (requireAll || has("genre")) {
-    if (!isNonEmptyString(body.genre) || !normalizeChoice(body.genre, genres)) {
+  // Genre is chosen from the genres table, so the form sends its id.
+  // If the id does not exist, PostgreSQL returns error 23503 (handled as 400).
+  if (requireAll || has("genreId")) {
+    if (!Number.isInteger(body.genreId) || body.genreId < 1) {
       details.push({
-        field: "genre",
-        message: `genre must be one of: ${genres.join(", ")}`,
+        field: "genreId",
+        message: "genreId must be a positive integer (id from GET /api/genres)",
       });
     }
   }
