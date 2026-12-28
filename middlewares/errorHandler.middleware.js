@@ -1,4 +1,3 @@
-
 const ERROR_NAMES = {
     400: 'Bad Request',
     404: 'Not Found',
@@ -9,6 +8,9 @@ const ERROR_NAMES = {
 };
 
 export function errorHandler(err, req, res, next) {
+    if (res.headersSent) {
+        return next(err);
+    }
 
     if (
         err instanceof SyntaxError &&
@@ -21,34 +23,39 @@ export function errorHandler(err, req, res, next) {
         });
     }
 
-    let status;
+    const pgCode = err?.code || err?.cause?.code;
 
-    if (err.code === '23505') {
+    let status;
+    let pgMessage = null;
+
+    if (pgCode === '23505') {
         status = 409;
-    } else if (err.code === '23503') {
+        pgMessage = 'This record already exists.';
+    } else if (pgCode === '22P02') {
         status = 400;
+        pgMessage = 'Invalid input syntax or ID format.';
+    } else if (pgCode === '23502') {
+        status = 400;
+        pgMessage = 'Missing required field.';
+    } else if (pgCode === '23503') {
+        // Если при удалении жанра у вас RESTRICT и нужен 409 — поменяй статус на 409
+        status = 400;
+        pgMessage = 'Selected genre does not exist.';
     } else {
-        status = err.statusCode || err.status || 500;
+        status = err?.statusCode || err?.status || 500;
     }
 
-    const safeStatus = [400, 404, 405, 409, 500, 502]
-        .includes(status) ? status : 500;
+    const safeStatus = [400, 404, 405, 409, 500, 502].includes(status)
+        ? status
+        : 500;
 
     const isServerError = safeStatus >= 500;
 
-    if (isServerError || err.code === '23505' || err.code === '23503') {
+    if (isServerError || pgCode) {
         console.error('Server error:', err);
     }
 
-    let message = err.message || 'Request error';
-
-    if (err.code === '23505') {
-        message = 'This record already exists.';
-    }
-
-    if (err.code === '23503') {
-        message = 'Selected genre does not exist.';
-    }
+    let message = pgMessage || err?.message || 'Request error';
 
     if (isServerError) {
         message = safeStatus === 502
@@ -56,7 +63,7 @@ export function errorHandler(err, req, res, next) {
             : 'Unexpected server error.';
     }
 
-    res.status(safeStatus).json({
+    return res.status(safeStatus).json({
         error: ERROR_NAMES[safeStatus],
         message
     });
