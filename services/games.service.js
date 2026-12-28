@@ -98,27 +98,7 @@ export async function listGames(query = {}) {
         throw httpError(400, 'Invalid limit');
     }
 
-    let games = await getAllGames();
-
-    // Filtering
-    if (platform) {
-        games = games.filter(game =>
-            game.platform.toLowerCase() === platform.trim().toLowerCase()
-        );
-    }
-
-    if (genre) {
-        games = games.filter(game =>
-            game.genre.toLowerCase() === genre.trim().toLowerCase()
-        );
-    }
-
-    // Search
-    if (search) {
-        games = games.filter(game =>
-            game.title.toLowerCase().includes(search.trim().toLowerCase())
-        );
-    }
+    const games = await getAllGames({ platform, genre, search });
 
     // Sorting
     games.sort((a, b) => {
