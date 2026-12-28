@@ -388,3 +388,77 @@ nextButton.addEventListener('click', () => {
 });
 
 loadGames();
+
+const externalForm = document.getElementById('external-form');
+const externalQuery = document.getElementById('external-query');
+const externalResults = document.getElementById('external-results');
+const externalMessage = document.getElementById('external-message');
+
+externalForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const query = externalQuery.value.trim();
+
+    externalResults.replaceChildren();
+
+    if (!query) {
+        showMessage(
+            externalMessage,
+            'Please enter a game title.',
+            'error'
+        );
+        return;
+    }
+
+    showMessage(
+        externalMessage,
+        'Searching...',
+        'loading'
+    );
+
+    try {
+        const result = await api(
+            `/api/external?query=${encodeURIComponent(query)}`
+        );
+
+        for (const game of result.data) {
+            const article = document.createElement('article');
+
+            const title = document.createElement('h3');
+            title.textContent = game.title;
+
+            const worth = document.createElement('p');
+            worth.textContent = `Value: ${game.worth}`;
+
+            const platforms = document.createElement('p');
+            platforms.textContent = `Platforms: ${game.platforms}`;
+
+            article.append(title, worth, platforms);
+
+            if (game.url) {
+                const link = document.createElement('a');
+                link.href = game.url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = 'Open offer';
+
+                article.append(link);
+            }
+
+            externalResults.append(article);
+        }
+
+        showMessage(
+            externalMessage,
+            'External results loaded successfully!',
+            'success'
+        );
+
+    } catch (error) {
+        showMessage(
+            externalMessage,
+            error.message,
+            'error'
+        );
+    }
+});
