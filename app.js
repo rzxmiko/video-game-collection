@@ -1,3 +1,5 @@
+console.log('CURRENT APP.JS IS RUNNING'); 
+console.log('External router connected'); 
 
 import express from 'express';
 import path from 'node:path';

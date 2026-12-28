@@ -1,19 +1,21 @@
-
 const EXTERNAL_API_URL =
     process.env.EXTERNAL_API_URL ||
     'https://www.gamerpower.com/api/giveaways';
+
+function createHttpError(status, message) {
+    const error = new Error(message);
+    error.status = status;
+    return error;
+}
 
 export async function searchExternalGames(query) {
     const cleanQuery = query.trim();
 
     if (!cleanQuery) {
-        const error = new Error('Query is required');
-        error.status = 400;
-        throw error;
+        throw createHttpError(400, 'Query is required');
     }
 
     let response;
-
     try {
         const url = new URL(EXTERNAL_API_URL);
         url.searchParams.set('title', cleanQuery);
@@ -24,35 +26,32 @@ export async function searchExternalGames(query) {
         });
     } catch (err) {
         console.error('External API error:', err.message);
-
-        const error = new Error('External API is unavailable');
-        error.status = 502;
-        throw error;
+        throw createHttpError(502, 'External API is unavailable');
     }
 
     if (!response.ok) {
-        const error = new Error('External API request failed');
-        error.status = 502;
-        throw error;
+        throw createHttpError(502, 'External API request failed');
     }
 
     let data;
-
     try {
         data = await response.json();
-    } catch (err) {
-        const error = new Error('Invalid API response');
-        error.status = 502;
-        throw error;
+    } catch {
+        throw createHttpError(502, 'Invalid API response');
     }
 
-    if (!Array.isArray(data) || data.length === 0) {
-        const error = new Error('No games found');
-        error.status = 404;
-        throw error;
+    if (!Array.isArray(data)) {
+        if (data && data.status === 0) {
+            throw createHttpError(404, 'No games found');
+        }
+        throw createHttpError(502, 'Unexpected API response format');
     }
 
-    return data.slice(0, 5).map(item => ({
+    if (data.length === 0) {
+        throw createHttpError(404, 'No games found');
+    }
+
+    return data.slice(0, 5).map((item) => ({
         title: item.title ?? 'Unknown',
         worth: item.worth ?? 'Not specified',
         platforms: item.platforms ?? 'Not specified',
