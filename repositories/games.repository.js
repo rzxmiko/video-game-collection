@@ -29,8 +29,34 @@ const COLUMNS = {
 
 // All games with genre names.
 // Participant 3 (Zhamila) adds filter and search here with WHERE.
-export async function getAllGames() {
-    const { rows } = await pool.query(`${GAME_SELECT} ORDER BY g.id`);
+export async function getAllGames({ platform, genre, search } = {}) {
+    const conditions = [];
+    const values = [];
+
+    if (platform) {
+        values.push(platform.trim());
+        conditions.push(`LOWER(g.platform) = LOWER($${values.length})`);
+    }
+
+    if (genre) {
+        values.push(genre.trim());
+        conditions.push(`LOWER(gr.name) = LOWER($${values.length})`);
+    }
+
+    if (search) {
+        values.push(search.trim());
+        conditions.push(`STRPOS(LOWER(g.title), LOWER($${values.length})) > 0`);
+    }
+
+    const where = conditions.length
+        ? ` WHERE ${conditions.join(' AND ')}`
+        : '';
+
+    const { rows } = await pool.query(
+        `${GAME_SELECT}${where} ORDER BY g.id`,
+        values
+    );
+
     return rows;
 }
 
