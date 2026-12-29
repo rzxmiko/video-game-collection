@@ -104,6 +104,27 @@
             <dl id="details" class="details"></dl>
         </section>
 
+        <!-- External API -->
+        <section class="card" id="external-panel">
+            <h2>External giveaways search</h2>
+
+            <form id="external-form">
+                <label>
+                    Game title
+                    <input
+                        type="search"
+                        id="external-query"
+                        placeholder="Steam"
+                        autocomplete="off"
+                    >
+                </label>
+                <button type="submit">Search external API</button>
+            </form>
+
+            <p id="external-message" class="message" hidden></p>
+            <div id="external-results" class="external-results"></div>
+        </section>
+
         <!-- Game list -->
         <section class="card">
             <h2>My games <span id="count"></span></h2>
