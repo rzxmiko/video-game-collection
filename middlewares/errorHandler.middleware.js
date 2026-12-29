@@ -19,7 +19,8 @@ export function errorHandler(err, req, res, next) {
     ) {
         return res.status(400).json({
             error: 'Bad Request',
-            message: 'Invalid JSON'
+            message: 'Invalid JSON',
+            requestId: req.requestId
         });
     }
 
@@ -38,7 +39,6 @@ export function errorHandler(err, req, res, next) {
         status = 400;
         pgMessage = 'Missing required field.';
     } else if (pgCode === '23503') {
-        // Если при удалении жанра у вас RESTRICT и нужен 409 — поменяйте статус на 409
         status = 400;
         pgMessage = 'Selected genre does not exist.';
     } else {
@@ -65,6 +65,7 @@ export function errorHandler(err, req, res, next) {
 
     return res.status(safeStatus).json({
         error: ERROR_NAMES[safeStatus],
-        message
+        message,
+        requestId: req.requestId
     });
 }

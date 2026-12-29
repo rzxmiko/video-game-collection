@@ -31,22 +31,33 @@ const genreSelect = document.getElementById('genre-select');
 
 // Form dropdown: genres come from the database through GET /api/genres.
 // The option value is the genre id (sent to the server), the text is its name.
+// Filter dropdown uses genre name as value.
 async function loadGenreOptions() {
     try {
         const genres = await api('/api/genres');
 
         genreSelect.replaceChildren();
+        const formPlaceholder = document.createElement('option');
+        formPlaceholder.value = '';
+        formPlaceholder.textContent = 'Choose a genre';
+        genreSelect.append(formPlaceholder);
 
-        const placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent = 'Choose a genre';
-        genreSelect.append(placeholder);
+        genreFilter.replaceChildren();
+        const filterPlaceholder = document.createElement('option');
+        filterPlaceholder.value = '';
+        filterPlaceholder.textContent = 'All genres';
+        genreFilter.append(filterPlaceholder);
 
         for (const genre of genres) {
             const option = document.createElement('option');
             option.value = genre.id;
             option.textContent = genre.name;
             genreSelect.append(option);
+
+            const filterOption = document.createElement('option');
+            filterOption.value = genre.name;
+            filterOption.textContent = genre.name;
+            genreFilter.append(filterOption);
         }
     } catch (error) {
         genreSelect.replaceChildren();

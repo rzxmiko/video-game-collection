@@ -47,11 +47,16 @@ export async function searchExternalGames(query) {
         throw createHttpError(502, 'Unexpected API response format');
     }
 
-    if (data.length === 0) {
+    const needle = cleanQuery.toLowerCase();
+    const filtered = data.filter(
+        (item) => typeof item?.title === 'string' && item.title.toLowerCase().includes(needle)
+    );
+
+    if (filtered.length === 0) {
         throw createHttpError(404, 'No games found');
     }
 
-    return data.slice(0, 5).map((item) => ({
+    return filtered.slice(0, 5).map((item) => ({
         title: item.title ?? 'Unknown',
         worth: item.worth ?? 'Not specified',
         platforms: item.platforms ?? 'Not specified',

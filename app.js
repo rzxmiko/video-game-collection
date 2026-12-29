@@ -1,6 +1,3 @@
-console.log('CURRENT APP.JS IS RUNNING');
-console.log('External router connected');
-
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,8 +30,6 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/api/games', gamesRouter);
 app.use('/api/external', externalRouter);
 app.use('/api/genres', genresRouter);
-
-console.log('External API route connected');
 
 // Error handling
 app.use(notFound);
